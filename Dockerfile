@@ -3,7 +3,7 @@ FROM golang:1.27-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d
 RUN apk add --no-cache git
 RUN go install github.com/air-verse/air@latest
 
-FROM ghcr.io/jwhumphries/frontend:latest@sha256:a07b0e0a852397a971e7a35c07d40c539d36373f679f1bfdfc255b7d0f057175 AS dev
+FROM ghcr.io/jwhumphries/frontend:latest@sha256:9c6c106a29e9b827b0750b2a26c554c6d5101aef0dde9de1731dcf98aefe2717 AS dev
 
 WORKDIR /app
 
