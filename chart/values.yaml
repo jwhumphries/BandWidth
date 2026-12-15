@@ -1,0 +1,84 @@
+image:
+  repository: ghcr.io/jwhumphries/bandwidth
+  # Stamped with the pushed digest by the release workflow; wins over tag.
+  digest: ""
+  # Used only when digest is empty; defaults to the chart appVersion.
+  tag: ""
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+# Runs the binary directly. The image entrypoint chowns /data as root for fly
+# volumes; here fsGroup makes the volume writable for the non-root user.
+command: ["/usr/local/bin/bandwidth"]
+
+# Plain environment variables. Config keys are documented in the app README.
+env:
+  BANDWIDTH_DB_PATH: /data/bandwidth.db
+  BANDWIDTH_LOG_LEVEL: info
+  BANDWIDTH_SECURE_COOKIES: "true"
+  # BANDWIDTH_BASE_URL: https://bandwidth.example.com
+
+# Name of a Secret whose keys all become environment variables (envFrom).
+existingSecret: ""
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+
+# 10001 is the app user in the release image.
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001
+  fsGroupChangePolicy: OnRootMismatch
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: [ALL]
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts:
+    - host: bandwidth.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+  #  - secretName: bandwidth-tls
+  #    hosts: [bandwidth.example.com]
+
+# sqlite lives in /data: one replica, ReadWriteOnce, Recreate on upgrade.
+persistence:
+  enabled: true
+  existingClaim: ""
+  storageClass: ""
+  accessMode: ReadWriteOnce
+  size: 1Gi
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 256Mi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
