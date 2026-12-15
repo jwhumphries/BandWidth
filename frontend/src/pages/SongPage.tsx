@@ -1,20 +1,28 @@
 import {ArrowLeft, FolderTree, Link2, Repeat, Trash2} from 'lucide-react';
-import {useEffect, useState} from 'react';
-import type {FormEvent} from 'react';
+import {useState} from 'react';
+import type {SubmitEvent} from 'react';
 import {Link, useNavigate, useParams} from 'react-router';
-import DatePicker from '../components/DatePicker';
-import FolderPicker from '../components/folders/FolderPicker';
-import BandSection from '../components/songs/BandSection';
-import ConfirmModal from '../components/songs/ConfirmModal';
-import ResourceList from '../components/songs/ResourceList';
+import {DatePicker} from '../components/DatePicker';
+import {FolderPicker} from '../components/folders/FolderPicker';
+import {BandSection} from '../components/songs/BandSection';
+import {ConfirmModal} from '../components/songs/ConfirmModal';
+import {ResourceList} from '../components/songs/ResourceList';
 import {
   useDeleteSong,
   useLogPractice,
   useSong,
   useUpdateSong,
-} from '../hooks/songs';
+} from '../api/songs';
 import {localToday} from '../lib/dates';
-import type {SongStatus} from '../lib/types';
+import type {SongStatus} from '../api/types';
+
+interface SongDraft {
+  // Route params change without remounting, so a draft belongs to one song.
+  key: string;
+  title: string;
+  artist: string;
+  notes: string;
+}
 
 const statusOptions: Array<{value: SongStatus; label: string}> = [
   {value: 'not_learned', label: 'Not learned'},
@@ -23,7 +31,7 @@ const statusOptions: Array<{value: SongStatus; label: string}> = [
   {value: 'nailed', label: 'Nailed!'},
 ];
 
-export default function SongPage() {
+export function SongPage() {
   const {id: idParam} = useParams();
   const id = Number(idParam);
   const navigate = useNavigate();
@@ -32,20 +40,9 @@ export default function SongPage() {
   const deleteSong = useDeleteSong();
   const logPractice = useLogPractice();
 
-  const [title, setTitle] = useState('');
-  const [artist, setArtist] = useState('');
-  const [notes, setNotes] = useState('');
-  const [dirty, setDirty] = useState(false);
+  const [draft, setDraft] = useState<SongDraft | null>(null);
   const [backfill, setBackfill] = useState('');
   const [confirming, setConfirming] = useState(false);
-
-  useEffect(() => {
-    if (song && !dirty) {
-      setTitle(song.title);
-      setArtist(song.artist);
-      setNotes(song.notes);
-    }
-  }, [song, dirty]);
 
   if (isPending) {
     return (
@@ -54,12 +51,12 @@ export default function SongPage() {
       </div>
     );
   }
-  if (isError || !song) {
+  if (isError) {
     return (
       <div className="flex flex-col items-center gap-4 py-12">
-        <p>{error?.message ?? 'Could not load this song.'}</p>
+        <p>{error.message}</p>
         <div className="flex gap-2">
-          <button className="btn" onClick={() => void refetch()}>
+          <button type="button" className="btn" onClick={() => void refetch()}>
             Retry
           </button>
           <Link className="btn btn-ghost" to="/">
@@ -70,14 +67,25 @@ export default function SongPage() {
     );
   }
 
+  const draftKey = String(id);
+  const form: SongDraft =
+    draft?.key === draftKey
+      ? draft
+      : {
+          key: draftKey,
+          title: song.title,
+          artist: song.artist,
+          notes: song.notes,
+        };
+  const {title, artist, notes} = form;
   const isBandSong = song.band !== undefined;
 
-  const save = (e: FormEvent) => {
+  const save = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     // A band song's title/artist are band-owned; sending them (even
     // unchanged) makes the server reject the whole update with 403.
     updateSong.mutate(isBandSong ? {notes} : {title, artist, notes}, {
-      onSuccess: () => setDirty(false),
+      onSuccess: () => setDraft(null),
     });
   };
 
@@ -103,8 +111,7 @@ export default function SongPage() {
             className="input w-full"
             value={title}
             onChange={e => {
-              setDirty(true);
-              setTitle(e.target.value);
+              setDraft({...form, title: e.target.value});
             }}
             required
             disabled={isBandSong}
@@ -117,8 +124,7 @@ export default function SongPage() {
             className="input w-full"
             value={artist}
             onChange={e => {
-              setDirty(true);
-              setArtist(e.target.value);
+              setDraft({...form, artist: e.target.value});
             }}
             disabled={isBandSong}
           />
@@ -147,8 +153,7 @@ export default function SongPage() {
             className="textarea min-h-32 w-full"
             value={notes}
             onChange={e => {
-              setDirty(true);
-              setNotes(e.target.value);
+              setDraft({...form, notes: e.target.value});
             }}
           />
           {updateSong.error && (
@@ -157,7 +162,11 @@ export default function SongPage() {
             </div>
           )}
           <div className="card-actions justify-end">
-            <button className="btn btn-primary" disabled={updateSong.isPending}>
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={updateSong.isPending}
+            >
               Save
             </button>
           </div>
@@ -178,6 +187,7 @@ export default function SongPage() {
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <button
+              type="button"
               className="btn btn-outline"
               onClick={() => logPractice.mutate({id, date: localToday()})}
             >
@@ -189,6 +199,7 @@ export default function SongPage() {
               aria-label="Backfill date"
             />
             <button
+              type="button"
               className="btn btn-ghost"
               disabled={!backfill}
               onClick={() =>
@@ -237,6 +248,7 @@ export default function SongPage() {
             </h2>
             <div className="card-actions">
               <button
+                type="button"
                 className="btn btn-error btn-outline gap-1.5"
                 onClick={() => setConfirming(true)}
               >

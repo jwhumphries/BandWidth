@@ -1,8 +1,8 @@
 import {Navigate, Outlet, useLocation} from 'react-router';
-import {useMe} from '../hooks/auth';
-import {ApiError} from '../lib/api';
+import {useMe} from '../api/auth';
+import {ApiError} from '../api/client';
 
-export default function RequireAuth() {
+export function RequireAuth() {
   const location = useLocation();
   const {isPending, isError, error, refetch} = useMe();
   if (isPending) {
@@ -30,7 +30,11 @@ export default function RequireAuth() {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-4">
         <p>Could not reach the server.</p>
-        <button className="btn btn-primary" onClick={() => void refetch()}>
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={() => void refetch()}
+        >
           Retry
         </button>
       </div>

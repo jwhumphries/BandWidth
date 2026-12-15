@@ -1,6 +1,6 @@
 import type {SVGProps} from 'react';
 
-export default function Logo(props: SVGProps<SVGSVGElement>) {
+export function Logo(props: SVGProps<SVGSVGElement>) {
   return (
     <svg
       viewBox="0 0 24 24"

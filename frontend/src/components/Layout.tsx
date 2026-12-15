@@ -10,10 +10,10 @@ import {
 } from 'lucide-react';
 import type {ReactNode} from 'react';
 import {Link, NavLink, Outlet} from 'react-router';
-import {useLogout, useMe} from '../hooks/auth';
-import {useMyInvites} from '../hooks/invites';
+import {useLogout, useMe} from '../api/auth';
+import {useMyInvites} from '../api/invites';
 import {useTheme} from '../lib/theme';
-import Logo from './Logo';
+import {Logo} from './Logo';
 
 function NavItem({
   to,
@@ -50,7 +50,7 @@ function NavItem({
   );
 }
 
-export default function Layout() {
+export function Layout() {
   const logout = useLogout();
   const {data: invites = []} = useMyInvites();
   const {data: me} = useMe();
@@ -106,6 +106,7 @@ export default function Layout() {
             <span className="bg-base-300/70 mx-1 hidden h-6 w-px sm:block" />
 
             <button
+              type="button"
               className="btn btn-ghost btn-sm btn-square"
               onClick={toggle}
               aria-label={
@@ -122,6 +123,7 @@ export default function Layout() {
               )}
             </button>
             <button
+              type="button"
               className="btn btn-ghost btn-sm gap-2"
               onClick={() => logout.mutate()}
               disabled={logout.isPending}

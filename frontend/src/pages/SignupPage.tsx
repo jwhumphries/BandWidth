@@ -1,11 +1,11 @@
 import {useState} from 'react';
-import type {FormEvent} from 'react';
+import type {SubmitEvent} from 'react';
 import {Link, useNavigate, useSearchParams} from 'react-router';
-import {useSignup} from '../hooks/auth';
-import Logo from '../components/Logo';
+import {useSignup} from '../api/auth';
+import {Logo} from '../components/Logo';
 import {safeRedirect} from '../lib/redirect';
 
-export default function SignupPage() {
+export function SignupPage() {
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -16,7 +16,7 @@ export default function SignupPage() {
     redirect === '/' ? '' : `?redirect=${encodeURIComponent(redirect)}`;
   const signup = useSignup();
 
-  const submit = (e: FormEvent) => {
+  const submit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     signup.mutate(
       {username, email, password},
@@ -79,6 +79,7 @@ export default function SignupPage() {
               </div>
             )}
             <button
+              type="submit"
               className="btn btn-primary mt-4"
               disabled={signup.isPending}
             >

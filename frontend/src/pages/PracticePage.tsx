@@ -1,17 +1,17 @@
 import {Metronome, Sparkles} from 'lucide-react';
 import {useEffect, useMemo, useState} from 'react';
-import PracticeRow from '../components/practice/PracticeRow';
-import PracticeSourcePicker from '../components/practice/PracticeSourcePicker';
-import ConfirmModal from '../components/songs/ConfirmModal';
-import {useBandFolders} from '../hooks/bandfolders';
-import {useBands} from '../hooks/bands';
+import {PracticeRow} from '../components/practice/PracticeRow';
+import {PracticeSourcePicker} from '../components/practice/PracticeSourcePicker';
+import {ConfirmModal} from '../components/songs/ConfirmModal';
+import {useBandFolders} from '../api/bandfolders';
+import {useBands} from '../api/bands';
 import {
   useBandSongs,
   useLogBandRehearsalInList,
   useUndoBandRehearsalInList,
-} from '../hooks/bandsongs';
-import {useFolders} from '../hooks/folders';
-import {useLogPractice, useSongs, useUndoPractice} from '../hooks/songs';
+} from '../api/bandsongs';
+import {useFolders} from '../api/folders';
+import {useLogPractice, useSongs, useUndoPractice} from '../api/songs';
 import {localToday} from '../lib/dates';
 import {
   effectiveMode,
@@ -23,7 +23,7 @@ import {
   suggest,
 } from '../lib/practice';
 import type {ParsedSource, PracticeMode, PracticeState} from '../lib/practice';
-import type {SongListItem} from '../lib/types';
+import type {SongListItem} from '../api/types';
 
 // useBandData subscribes to a source's band song list / folders, enabled only
 // when that source actually needs them.
@@ -45,7 +45,7 @@ function useBandData(parsed: ParsedSource, mode: PracticeMode) {
   return {bandSongs, bandFolders, isLoading};
 }
 
-export default function PracticePage() {
+export function PracticePage() {
   const [state, setState] = useState<PracticeState>(loadPracticeState);
   const [pendingUndo, setPendingUndo] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -69,9 +69,10 @@ export default function PracticePage() {
   const controlBand = useBandData(controlParsed, controlMode);
 
   const gen = state.generated;
+  const genSource = gen?.source;
   const genParsed: ParsedSource = useMemo(
-    () => (gen ? parseSource(gen.source) : {kind: 'all'}),
-    [gen?.source],
+    () => (genSource === undefined ? {kind: 'all'} : parseSource(genSource)),
+    [genSource],
   );
   const genMode: PracticeMode = gen?.mode ?? 'personal';
   const genBand = useBandData(genParsed, genMode);
@@ -166,11 +167,12 @@ export default function PracticePage() {
       </div>
 
       <div className="border-base-300/60 bg-base-100 flex flex-wrap items-end gap-3 rounded-box border p-4">
-        <label className="flex flex-col gap-1">
+        <label className="flex flex-col gap-1" htmlFor="practice-source">
           <span className="text-base-content/60 text-xs font-medium">
             Source
           </span>
           <PracticeSourcePicker
+            id="practice-source"
             value={state.source}
             onChange={source => setState(s => ({...s, source}))}
           />
@@ -216,6 +218,7 @@ export default function PracticePage() {
         </label>
 
         <button
+          type="button"
           className="btn btn-primary gap-1.5"
           onClick={generate}
           disabled={controlBand.isLoading}

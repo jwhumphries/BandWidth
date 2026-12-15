@@ -1,7 +1,6 @@
-import {screen} from '@testing-library/react';
+import {render, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
-import {render} from '@testing-library/react';
 
 const updateServiceWorker = vi.fn();
 let needRefresh = true;
@@ -15,7 +14,7 @@ vi.mock('virtual:pwa-register/react', () => ({
 }));
 
 // Import AFTER the mock is registered.
-import UpdateToast from './UpdateToast';
+import {UpdateToast} from './UpdateToast';
 
 describe('UpdateToast', () => {
   beforeEach(() => {

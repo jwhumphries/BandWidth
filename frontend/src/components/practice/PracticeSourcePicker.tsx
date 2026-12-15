@@ -1,8 +1,8 @@
 import {useState} from 'react';
-import {useBandFolders} from '../../hooks/bandfolders';
-import {useBands} from '../../hooks/bands';
-import {useFolders} from '../../hooks/folders';
-import type {BandSummary} from '../../lib/types';
+import {useBandFolders} from '../../api/bandfolders';
+import {useBands} from '../../api/bands';
+import {useFolders} from '../../api/folders';
+import type {BandSummary} from '../../api/types';
 
 function BandOptgroup({band, enabled}: {band: BandSummary; enabled: boolean}) {
   const {data: folders = []} = useBandFolders(band.id, enabled);
@@ -18,10 +18,12 @@ function BandOptgroup({band, enabled}: {band: BandSummary; enabled: boolean}) {
   );
 }
 
-export default function PracticeSourcePicker({
+export function PracticeSourcePicker({
+  id,
   value,
   onChange,
 }: {
+  id?: string;
   value: string;
   onChange: (value: string) => void;
 }) {
@@ -30,6 +32,7 @@ export default function PracticeSourcePicker({
   const {data: bands = []} = useBands();
   return (
     <select
+      id={id}
       className="select"
       aria-label="Source"
       value={value}

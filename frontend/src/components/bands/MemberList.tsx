@@ -1,10 +1,10 @@
-import {useMe} from '../../hooks/auth';
-import {useRemoveMember, useSetMemberRole} from '../../hooks/bands';
-import type {BandDetail, BandRole} from '../../lib/types';
+import {useMe} from '../../api/auth';
+import {useRemoveMember, useSetMemberRole} from '../../api/bands';
+import type {BandDetail, BandRole} from '../../api/types';
 
 const roles: BandRole[] = ['viewer', 'editor', 'admin'];
 
-export default function MemberList({band}: {band: BandDetail}) {
+export function MemberList({band}: {band: BandDetail}) {
   const {data: me} = useMe();
   const setRole = useSetMemberRole(band.id);
   const removeMember = useRemoveMember(band.id);
@@ -51,6 +51,7 @@ export default function MemberList({band}: {band: BandDetail}) {
                 )}
                 {((isAdmin && !isCreator) || (isSelf && !isCreator)) && (
                   <button
+                    type="button"
                     className="btn btn-ghost btn-xs"
                     aria-label={
                       isSelf ? 'Leave band' : `Remove ${member.username}`

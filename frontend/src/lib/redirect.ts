@@ -3,7 +3,7 @@
 // against open redirects. Otherwise it returns "/".
 export function safeRedirect(value: string | null): string {
   if (!value) return '/';
-  if (value[0] !== '/') return '/';
+  if (!value.startsWith('/')) return '/';
   if (value[1] === '/' || value[1] === '\\') return '/';
   return value;
 }

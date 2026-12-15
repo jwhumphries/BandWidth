@@ -1,9 +1,9 @@
 import {useState} from 'react';
-import type {FormEvent} from 'react';
-import {useCreateResource, useDeleteResource} from '../../hooks/songs';
-import type {Resource} from '../../lib/types';
+import type {SubmitEvent} from 'react';
+import {useCreateResource, useDeleteResource} from '../../api/songs';
+import type {Resource} from '../../api/types';
 
-export default function ResourceList({
+export function ResourceList({
   songId,
   resources,
 }: {
@@ -15,7 +15,7 @@ export default function ResourceList({
   const [url, setUrl] = useState('');
   const [label, setLabel] = useState('');
 
-  const submit = (e: FormEvent) => {
+  const submit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     createResource.mutate(
       {url, label},
@@ -56,6 +56,7 @@ export default function ResourceList({
               )}
             </a>
             <button
+              type="button"
               className="btn btn-ghost btn-xs"
               aria-label={`Remove ${r.label || r.url}`}
               onClick={() => deleteResource.mutate(r.id)}
@@ -79,7 +80,11 @@ export default function ResourceList({
           value={label}
           onChange={e => setLabel(e.target.value)}
         />
-        <button className="btn btn-sm" disabled={createResource.isPending}>
+        <button
+          type="submit"
+          className="btn btn-sm"
+          disabled={createResource.isPending}
+        >
           Add link
         </button>
       </form>

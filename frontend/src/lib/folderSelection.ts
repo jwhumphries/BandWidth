@@ -1,5 +1,5 @@
 import {useCallback, useEffect, useState} from 'react';
-import type {Folder} from './types';
+import type {Folder} from '../api/types';
 
 const PREFIX = 'bandwidth-folder:';
 
@@ -55,13 +55,14 @@ export function useFolderSelection(
     setSelectedId(read(scope));
   }
 
+  const stale =
+    selectedId !== null &&
+    folders !== undefined &&
+    !folders.some(f => f.id === selectedId);
+
   useEffect(() => {
-    if (selectedId === null || !folders) return;
-    if (!folders.some(f => f.id === selectedId)) {
-      setSelectedId(null);
-      write(scope, null);
-    }
-  }, [folders, scope, selectedId]);
+    if (stale) write(scope, null);
+  }, [scope, stale]);
 
   const select = useCallback(
     (id: number | null) => {
@@ -71,5 +72,5 @@ export function useFolderSelection(
     [scope],
   );
 
-  return [selectedId, select];
+  return [stale ? null : selectedId, select];
 }

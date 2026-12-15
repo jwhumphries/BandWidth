@@ -1,13 +1,13 @@
 import {useState} from 'react';
-import type {FormEvent} from 'react';
+import type {SubmitEvent} from 'react';
 import {Link} from 'react-router';
-import {useRequestPasswordReset} from '../hooks/auth';
+import {useRequestPasswordReset} from '../api/auth';
 
-export default function ForgotPasswordPage() {
+export function ForgotPasswordPage() {
   const request = useRequestPasswordReset();
   const [email, setEmail] = useState('');
 
-  const submit = (e: FormEvent) => {
+  const submit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     request.mutate({email});
   };
@@ -44,6 +44,7 @@ export default function ForgotPasswordPage() {
                 </div>
               )}
               <button
+                type="submit"
                 className="btn btn-primary mt-4"
                 disabled={request.isPending}
               >

@@ -1,12 +1,12 @@
 import Fuse from 'fuse.js';
 import {Music, Plus, Search} from 'lucide-react';
 import {useEffect, useMemo, useState} from 'react';
-import FolderSidebar from '../components/folders/FolderSidebar';
-import AddSongModal from '../components/songs/AddSongModal';
-import LibraryProgress from '../components/songs/LibraryProgress';
-import SongRow from '../components/songs/SongRow';
-import {useFolders} from '../hooks/folders';
-import {useLogPractice, useSongs, useUndoPractice} from '../hooks/songs';
+import {FolderSidebar} from '../components/folders/FolderSidebar';
+import {AddSongModal} from '../components/songs/AddSongModal';
+import {LibraryProgress} from '../components/songs/LibraryProgress';
+import {SongRow} from '../components/songs/SongRow';
+import {useFolders} from '../api/folders';
+import {useLogPractice, useSongs, useUndoPractice} from '../api/songs';
 import {useFolderSelection} from '../lib/folderSelection';
 import {sortSongsByTitle} from '../lib/sort';
 
@@ -16,7 +16,7 @@ interface UndoState {
   title: string;
 }
 
-export default function HomePage() {
+export function HomePage() {
   const {data: songs = []} = useSongs();
   const {data: folders} = useFolders();
   const logPractice = useLogPractice();
@@ -97,6 +97,7 @@ export default function HomePage() {
             />
           </label>
           <button
+            type="button"
             className="btn btn-primary gap-1.5"
             onClick={() => setAdding(true)}
           >
@@ -114,6 +115,7 @@ export default function HomePage() {
                   Your library is empty
                 </p>
                 <button
+                  type="button"
                   className="btn btn-primary btn-sm gap-1.5"
                   onClick={() => setAdding(true)}
                 >
@@ -147,6 +149,7 @@ export default function HomePage() {
             <div role="status" className="alert alert-success">
               <span>Practiced &quot;{undo.title}&quot;</span>
               <button
+                type="button"
                 className="btn btn-ghost btn-sm"
                 onClick={() => {
                   undoPractice.mutate(

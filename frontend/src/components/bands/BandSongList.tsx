@@ -1,13 +1,13 @@
 import {Plus} from 'lucide-react';
 import {useEffect, useState} from 'react';
-import SongRow from '../songs/SongRow';
-import AddBandSongModal from './AddBandSongModal';
+import {SongRow} from '../songs/SongRow';
+import {AddBandSongModal} from './AddBandSongModal';
 import {
   useBandSongs,
   useLogBandRehearsalInList,
   useUndoBandRehearsalInList,
-} from '../../hooks/bandsongs';
-import {useBandFolders} from '../../hooks/bandfolders';
+} from '../../api/bandsongs';
+import {useBandFolders} from '../../api/bandfolders';
 import {sortSongsByTitle} from '../../lib/sort';
 
 interface UndoState {
@@ -16,7 +16,7 @@ interface UndoState {
   title: string;
 }
 
-export default function BandSongList({
+export function BandSongList({
   bandId,
   canEdit,
   folderId = null,
@@ -71,6 +71,7 @@ export default function BandSongList({
         <h2 className="font-display text-xl font-bold tracking-tight">Songs</h2>
         {canEdit && (
           <button
+            type="button"
             className="btn btn-primary btn-sm gap-1.5"
             onClick={() => setAdding(true)}
           >
@@ -110,6 +111,7 @@ export default function BandSongList({
           <div role="status" className="alert alert-success">
             <span>Rehearsed &quot;{undo.title}&quot;</span>
             <button
+              type="button"
               className="btn btn-ghost btn-sm"
               onClick={() => {
                 undoRehearsal.mutate(

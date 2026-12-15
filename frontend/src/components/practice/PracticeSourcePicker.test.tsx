@@ -2,7 +2,7 @@ import {screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {renderWithProviders} from '../../test/utils';
-import PracticeSourcePicker from './PracticeSourcePicker';
+import {PracticeSourcePicker} from './PracticeSourcePicker';
 
 function json(status: number, body: unknown) {
   return new Response(JSON.stringify(body), {status});

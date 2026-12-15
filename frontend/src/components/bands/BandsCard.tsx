@@ -1,9 +1,9 @@
 import {useState} from 'react';
 import {Link} from 'react-router';
-import ConfirmModal from '../songs/ConfirmModal';
-import {useMe} from '../../hooks/auth';
-import {useBands, useRemoveMember} from '../../hooks/bands';
-import type {BandSummary} from '../../lib/types';
+import {ConfirmModal} from '../songs/ConfirmModal';
+import {useMe} from '../../api/auth';
+import {useBands, useRemoveMember} from '../../api/bands';
+import type {BandSummary} from '../../api/types';
 
 function LeaveButton({band}: {band: BandSummary}) {
   const {data: me} = useMe();
@@ -13,6 +13,7 @@ function LeaveButton({band}: {band: BandSummary}) {
   return (
     <>
       <button
+        type="button"
         className="btn btn-ghost btn-xs"
         onClick={() => setConfirming(true)}
       >
@@ -40,7 +41,7 @@ function LeaveButton({band}: {band: BandSummary}) {
   );
 }
 
-export default function BandsCard() {
+export function BandsCard() {
   const {data: me} = useMe();
   const {data: bands = []} = useBands();
 

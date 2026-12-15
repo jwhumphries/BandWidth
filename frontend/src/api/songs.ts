@@ -1,12 +1,13 @@
 import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
-import {api, ApiError} from '../lib/api';
+import type {ApiError} from './client';
+import {api} from './client';
 import type {
   PracticeStats,
   Resource,
   SongDetail,
   SongListItem,
   SongStatus,
-} from '../lib/types';
+} from './types';
 
 export function useSongs() {
   return useQuery<SongListItem[], ApiError>({

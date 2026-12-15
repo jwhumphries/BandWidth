@@ -1,7 +1,7 @@
 import {act, renderHook} from '@testing-library/react';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import {useFolderSelection} from './folderSelection';
-import type {Folder} from './types';
+import type {Folder} from '../api/types';
 
 function folder(id: number, name: string): Folder {
   return {id, name, position: id, songIds: []};

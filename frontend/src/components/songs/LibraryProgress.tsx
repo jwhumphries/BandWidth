@@ -1,4 +1,4 @@
-import type {SongListItem, SongStatus} from '../../lib/types';
+import type {SongListItem, SongStatus} from '../../api/types';
 
 const order: Array<{status: SongStatus; label: string}> = [
   {status: 'not_learned', label: 'Not learned'},
@@ -9,13 +9,13 @@ const order: Array<{status: SongStatus; label: string}> = [
 
 /** A segmented meter of how the visible songs spread across the four
     statuses — the practice-progress story at a glance. */
-export default function LibraryProgress({songs}: {songs: SongListItem[]}) {
+export function LibraryProgress({songs}: {songs: SongListItem[]}) {
   const total = songs.length;
   if (total === 0) return null;
 
   const counts = songs.reduce<Record<SongStatus, number>>(
     (acc, s) => {
-      acc[s.status] = (acc[s.status] ?? 0) + 1;
+      acc[s.status] += 1;
       return acc;
     },
     {not_learned: 0, learning: 0, learned: 0, nailed: 0},

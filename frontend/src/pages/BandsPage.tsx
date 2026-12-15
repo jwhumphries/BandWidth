@@ -1,15 +1,11 @@
 import {ChevronRight, Plus, Users} from 'lucide-react';
 import {useState} from 'react';
-import type {FormEvent} from 'react';
+import type {SubmitEvent} from 'react';
 import {Link} from 'react-router';
-import {useBands, useCreateBand} from '../hooks/bands';
-import {
-  useAcceptInvite,
-  useDeclineInvite,
-  useMyInvites,
-} from '../hooks/invites';
+import {useBands, useCreateBand} from '../api/bands';
+import {useAcceptInvite, useDeclineInvite, useMyInvites} from '../api/invites';
 
-export default function BandsPage() {
+export function BandsPage() {
   const {data: bands = []} = useBands();
   const {data: invites = []} = useMyInvites();
   const createBand = useCreateBand();
@@ -17,7 +13,7 @@ export default function BandsPage() {
   const declineInvite = useDeclineInvite();
   const [name, setName] = useState('');
 
-  const create = (e: FormEvent) => {
+  const create = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!name.trim()) return;
     createBand.mutate({name: name.trim()}, {onSuccess: () => setName('')});
@@ -39,12 +35,14 @@ export default function BandsPage() {
                     <span className="badge badge-ghost">{invite.role}</span>
                   </span>
                   <button
+                    type="button"
                     className="btn btn-primary btn-sm"
                     onClick={() => acceptInvite.mutate(invite.id)}
                   >
                     Accept
                   </button>
                   <button
+                    type="button"
                     className="btn btn-ghost btn-sm"
                     onClick={() => declineInvite.mutate(invite.id)}
                   >
@@ -103,6 +101,7 @@ export default function BandsPage() {
           onChange={e => setName(e.target.value)}
         />
         <button
+          type="submit"
           className="btn btn-primary gap-1.5"
           disabled={createBand.isPending}
         >

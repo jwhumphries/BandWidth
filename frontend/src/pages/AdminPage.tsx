@@ -1,7 +1,7 @@
 import {Mail, Plus, Shield, Trash2, Users} from 'lucide-react';
 import {useState} from 'react';
-import type {FormEvent} from 'react';
-import ConfirmModal from '../components/songs/ConfirmModal';
+import type {SubmitEvent} from 'react';
+import {ConfirmModal} from '../components/songs/ConfirmModal';
 import {
   useAccessPolicy,
   useAddAllowedEmail,
@@ -11,11 +11,11 @@ import {
   useDeleteAdminUser,
   useRemoveAllowedEmail,
   useSetAccessPolicy,
-} from '../hooks/admin';
+} from '../api/admin';
 
 type Tab = 'users' | 'bands' | 'access';
 
-export default function AdminPage() {
+export function AdminPage() {
   const [tab, setTab] = useState<Tab>('users');
 
   return (
@@ -23,6 +23,7 @@ export default function AdminPage() {
       <h1 className="font-display text-3xl font-bold tracking-tight">Admin</h1>
       <div role="tablist" className="tabs tabs-boxed w-fit">
         <button
+          type="button"
           id="admin-tab-users"
           role="tab"
           aria-selected={tab === 'users'}
@@ -33,6 +34,7 @@ export default function AdminPage() {
           Users
         </button>
         <button
+          type="button"
           id="admin-tab-bands"
           role="tab"
           aria-selected={tab === 'bands'}
@@ -43,6 +45,7 @@ export default function AdminPage() {
           Bands
         </button>
         <button
+          type="button"
           id="admin-tab-access"
           role="tab"
           aria-selected={tab === 'access'}
@@ -112,6 +115,7 @@ function AdminUsersPanel() {
                 {u.email}
               </span>
               <button
+                type="button"
                 className="btn btn-error btn-outline btn-sm gap-1.5"
                 aria-label={`Delete ${u.username}`}
                 onClick={() => setTarget({id: u.id, username: u.username})}
@@ -175,6 +179,7 @@ function AdminBandsPanel() {
                 {b.memberCount} {b.memberCount === 1 ? 'member' : 'members'}
               </span>
               <button
+                type="button"
                 className="btn btn-error btn-outline btn-sm gap-1.5"
                 aria-label={`Delete ${b.name}`}
                 onClick={() => setTarget({id: b.id, name: b.name})}
@@ -212,7 +217,7 @@ function AdminAccessPolicyPanel() {
   const removeEmail = useRemoveAllowedEmail();
   const [email, setEmail] = useState('');
 
-  const submitEmail = (e: FormEvent) => {
+  const submitEmail = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!email.trim()) return;
     addEmail.mutate({email: email.trim()}, {onSuccess: () => setEmail('')});
@@ -243,6 +248,7 @@ function AdminAccessPolicyPanel() {
             <Mail className="text-base-content/40 size-4" />
             <span className="min-w-0 flex-1 truncate">{entry.email}</span>
             <button
+              type="button"
               className="btn btn-ghost btn-sm btn-square"
               aria-label={`Remove ${entry.email}`}
               onClick={() => removeEmail.mutate(entry.id)}
@@ -262,6 +268,7 @@ function AdminAccessPolicyPanel() {
           onChange={e => setEmail(e.target.value)}
         />
         <button
+          type="submit"
           className="btn btn-primary gap-1.5"
           disabled={addEmail.isPending}
         >

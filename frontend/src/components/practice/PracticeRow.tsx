@@ -1,9 +1,9 @@
 import {CircleCheck, Clock, RotateCcw} from 'lucide-react';
 import {Link} from 'react-router';
-import type {SongListItem} from '../../lib/types';
-import StatusBadge from '../songs/StatusBadge';
+import type {SongListItem} from '../../api/types';
+import {StatusBadge} from '../songs/StatusBadge';
 
-export default function PracticeRow({
+export function PracticeRow({
   song,
   linkTo,
   done,

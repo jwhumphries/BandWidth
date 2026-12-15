@@ -2,8 +2,8 @@ import {screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {describe, expect, it, vi} from 'vitest';
 import {renderWithProviders} from '../../test/utils';
-import type {SongListItem} from '../../lib/types';
-import PracticeRow from './PracticeRow';
+import type {SongListItem} from '../../api/types';
+import {PracticeRow} from './PracticeRow';
 
 const song: SongListItem = {
   id: 1,
