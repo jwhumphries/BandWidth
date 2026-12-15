@@ -115,6 +115,7 @@ const maxBodyBytes = 64 * 1024
 
 func newEcho(logger *slog.Logger, api *handlers.API) (*echo.Echo, error) {
 	e := echo.New()
+	e.HTTPErrorHandler = handlers.ErrorHandler(logger, redactPath)
 	// fly.io's edge proxy appends the real client IP to X-Forwarded-For;
 	// the default legacy extractor trusts the leftmost (spoofable) entry.
 	e.IPExtractor = echo.ExtractIPFromXFFHeader()
@@ -241,6 +242,7 @@ func newEcho(logger *slog.Logger, api *handlers.API) (*echo.Echo, error) {
 	admin.PUT("/access-policy", api.AdminSetAccessPolicy)
 	admin.POST("/access-policy/emails", api.AdminAddAllowedEmail)
 	admin.DELETE("/access-policy/emails/:id", api.AdminRemoveAllowedEmail)
+	apiGroup.RouteNotFound("/*", func(*echo.Context) error { return echo.ErrNotFound })
 
 	dist, err := fs.Sub(static.Dist, "dist")
 	if err != nil {
@@ -299,12 +301,16 @@ func requestLogger(logger *slog.Logger) echo.MiddlewareFunc {
 			start := time.Now()
 			err := next(c)
 			_, status := echo.ResolveResponseStatus(c.Response(), err)
-			logger.Info("request",
+			attrs := []any{
 				"method", method,
 				"path", path,
 				"status", status,
 				"duration", time.Since(start).String(),
-			)
+			}
+			if err != nil {
+				attrs = append(attrs, "error", err)
+			}
+			logger.Info("request", attrs...)
 			return err
 		}
 	}
