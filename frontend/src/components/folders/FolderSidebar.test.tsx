@@ -12,7 +12,7 @@ describe('FolderSidebar', () => {
       'fetch',
       vi
         .fn()
-        .mockImplementation((input: RequestInfo | URL, init?: RequestInit) => {
+        .mockImplementation((_input: RequestInfo | URL, init?: RequestInit) => {
           if (init?.method === 'POST') {
             return Promise.resolve(
               new Response(

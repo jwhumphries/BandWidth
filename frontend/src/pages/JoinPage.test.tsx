@@ -19,7 +19,7 @@ function mockFetch(loggedIn: boolean) {
         const url = String(input);
         if (
           url.includes('/api/invites/link/') &&
-          (!init || init.method === undefined)
+          init?.method === undefined
         ) {
           return Promise.resolve(json(200, {bandName: 'The Quietones'}));
         }
@@ -124,7 +124,7 @@ describe('JoinPage', () => {
           const url = String(input);
           if (
             url.includes('/api/invites/link/') &&
-            (!init || init.method === undefined)
+            init?.method === undefined
           ) {
             previewCalls++;
             return previewCalls === 1
@@ -158,7 +158,7 @@ describe('JoinPage', () => {
           const url = String(input);
           if (
             url.includes('/api/invites/link/') &&
-            (!init || init.method === undefined)
+            init?.method === undefined
           ) {
             return Promise.resolve(json(200, {bandName: 'The Quietones'}));
           }

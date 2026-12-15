@@ -118,12 +118,12 @@ describe('resolveCandidates', () => {
   it('band + personal -> personal rows for that band', () => {
     const out = resolveCandidates({kind: 'band', bandId: 3}, 'personal', data);
     expect(out.map(s => s.id)).toEqual([2, 3]);
-    expect(out[0].lastPracticedAt).toBe('2026-01-01'); // personal date
+    expect(out[0]!.lastPracticedAt).toBe('2026-01-01'); // personal date
   });
 
   it('band + band -> band song list', () => {
     const out = resolveCandidates({kind: 'band', bandId: 3}, 'band', data);
-    expect(out[0].lastPracticedAt).toBe('2026-06-01'); // band rehearsal date
+    expect(out[0]!.lastPracticedAt).toBe('2026-06-01'); // band rehearsal date
   });
 
   it('bandfolder honors mode for the ranking source', () => {
@@ -139,7 +139,7 @@ describe('resolveCandidates', () => {
         {kind: 'bandfolder', bandId: 3, folderId: 20},
         'band',
         data,
-      )[0].lastPracticedAt,
+      )[0]!.lastPracticedAt,
     ).toBe('2026-06-02');
   });
 });
