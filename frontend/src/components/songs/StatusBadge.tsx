@@ -8,6 +8,9 @@ const labels: Record<SongStatus, string> = {
 };
 
 export function StatusBadge({status}: {status: SongStatus}) {
-  const label = labels[status] ?? labels.not_learned;
-  return <span className={`status-chip status-chip-${status}`}>{label}</span>;
+  return (
+    <span className={`status-chip status-chip-${status}`}>
+      {labels[status]}
+    </span>
+  );
 }

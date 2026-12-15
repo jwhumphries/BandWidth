@@ -69,7 +69,7 @@ export function JoinPage() {
   }
 
   const bandName = preview.data.bandName;
-  const isLoggedIn = !me.isError && me.data !== undefined;
+  const isLoggedIn = !me.isError;
   const redirect = `?redirect=${encodeURIComponent(`/join/${token}`)}`;
 
   return card(

@@ -76,7 +76,9 @@ export function InviteManager({bandId}: {bandId: number}) {
             <button type="button"
               className="btn btn-ghost btn-xs"
               onClick={() => {
-                void navigator.clipboard?.writeText(linkURL);
+                if ('clipboard' in navigator) {
+                  void navigator.clipboard.writeText(linkURL);
+                }
               }}
             >
               Copy

@@ -69,9 +69,10 @@ export function PracticePage() {
   const controlBand = useBandData(controlParsed, controlMode);
 
   const gen = state.generated;
+  const genSource = gen?.source;
   const genParsed: ParsedSource = useMemo(
-    () => (gen ? parseSource(gen.source) : {kind: 'all'}),
-    [gen?.source],
+    () => (genSource === undefined ? {kind: 'all'} : parseSource(genSource)),
+    [genSource],
   );
   const genMode: PracticeMode = gen?.mode ?? 'personal';
   const genBand = useBandData(genParsed, genMode);
@@ -166,11 +167,12 @@ export function PracticePage() {
       </div>
 
       <div className="border-base-300/60 bg-base-100 flex flex-wrap items-end gap-3 rounded-box border p-4">
-        <label className="flex flex-col gap-1">
+        <label className="flex flex-col gap-1" htmlFor="practice-source">
           <span className="text-base-content/60 text-xs font-medium">
             Source
           </span>
           <PracticeSourcePicker
+            id="practice-source"
             value={state.source}
             onChange={source => setState(s => ({...s, source}))}
           />

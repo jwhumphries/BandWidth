@@ -3,6 +3,7 @@ import type {SubmitEvent} from 'react';
 import {Link, useNavigate, useSearchParams} from 'react-router';
 import {useAuthFeatures, useLogin} from '../api/auth';
 import {Logo} from '../components/Logo';
+import {focusOnMount} from '../lib/focus';
 import {safeRedirect} from '../lib/redirect';
 
 export function LoginPage() {
@@ -91,7 +92,7 @@ export function LoginPage() {
                   onChange={e => setTotpCode(e.target.value)}
                   placeholder="123456 or backup code"
                   autoComplete="one-time-code"
-                  autoFocus
+                  ref={focusOnMount}
                 />
               </>
             )}

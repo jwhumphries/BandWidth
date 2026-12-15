@@ -19,9 +19,11 @@ function BandOptgroup({band, enabled}: {band: BandSummary; enabled: boolean}) {
 }
 
 export function PracticeSourcePicker({
+  id,
   value,
   onChange,
 }: {
+  id?: string;
   value: string;
   onChange: (value: string) => void;
 }) {
@@ -30,6 +32,7 @@ export function PracticeSourcePicker({
   const {data: bands = []} = useBands();
   return (
     <select
+      id={id}
       className="select"
       aria-label="Source"
       value={value}

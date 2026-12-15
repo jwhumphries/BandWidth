@@ -15,7 +15,7 @@ export function LibraryProgress({songs}: {songs: SongListItem[]}) {
 
   const counts = songs.reduce<Record<SongStatus, number>>(
     (acc, s) => {
-      acc[s.status] = (acc[s.status] ?? 0) + 1;
+      acc[s.status] += 1;
       return acc;
     },
     {not_learned: 0, learning: 0, learned: 0, nailed: 0},

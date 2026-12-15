@@ -4,6 +4,7 @@ import {GripVertical, Pencil, X} from 'lucide-react';
 import {useState, useRef} from 'react';
 import type {SubmitEvent} from 'react';
 import type {Folder} from '../../api/types';
+import {focusOnMount} from '../../lib/focus';
 
 export function SortableFolderRow({
   folder,
@@ -24,13 +25,13 @@ export function SortableFolderRow({
     useSortable({id: folder.id, disabled: !canEdit});
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(folder.name);
-  const submitted = useRef(false);
+  const submittedRef = useRef(false);
 
   const commitRename = () => {
-    if (submitted.current) {
+    if (submittedRef.current) {
       return;
     }
-    submitted.current = true;
+    submittedRef.current = true;
     if (name.trim()) {
       onRename(name.trim());
     }
@@ -66,7 +67,7 @@ export function SortableFolderRow({
             className="input input-xs w-full"
             value={name}
             onChange={e => setName(e.target.value)}
-            autoFocus
+            ref={focusOnMount}
             onBlur={commitRename}
           />
         </form>
@@ -86,7 +87,7 @@ export function SortableFolderRow({
             className="btn btn-ghost btn-xs btn-square opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
             aria-label={`Rename ${folder.name}`}
             onClick={() => {
-              submitted.current = false;
+              submittedRef.current = false;
               setName(folder.name);
               setEditing(true);
             }}

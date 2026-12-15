@@ -49,10 +49,10 @@ export function SongPage() {
       </div>
     );
   }
-  if (isError || !song) {
+  if (isError) {
     return (
       <div className="flex flex-col items-center gap-4 py-12">
-        <p>{error?.message ?? 'Could not load this song.'}</p>
+        <p>{error.message}</p>
         <div className="flex gap-2">
           <button type="button" className="btn" onClick={() => void refetch()}>
             Retry

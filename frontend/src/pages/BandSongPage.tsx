@@ -56,10 +56,10 @@ export function BandSongPage() {
       </div>
     );
   }
-  if (isError || !song) {
+  if (isError) {
     return (
       <div className="flex flex-col items-center gap-4 py-12">
-        <p>{error?.message ?? 'Could not load this song.'}</p>
+        <p>{error.message}</p>
         <Link className="btn btn-ghost" to={`/bands/${bandId}`}>
           Back to band
         </Link>

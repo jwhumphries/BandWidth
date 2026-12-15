@@ -10,6 +10,14 @@ interface DatePickerProps {
   'aria-label': string;
 }
 
+function Chevron({orientation}: {orientation?: string}) {
+  return orientation === 'left' ? (
+    <ChevronLeft className="size-4" />
+  ) : (
+    <ChevronRight className="size-4" />
+  );
+}
+
 export function DatePicker({
   value,
   onChange,
@@ -18,7 +26,7 @@ export function DatePicker({
 }: DatePickerProps) {
   const detailsRef = useRef<HTMLDetailsElement>(null);
   const selected = value ? parseISO(value) : undefined;
-  const [month, setMonth] = useState<Date>(selected ?? new Date());
+  const [month, setMonth] = useState<Date>(() => selected ?? new Date());
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -62,14 +70,7 @@ export function DatePicker({
           showOutsideDays
           weekStartsOn={1}
           className="react-day-picker"
-          components={{
-            Chevron: ({orientation}) =>
-              orientation === 'left' ? (
-                <ChevronLeft className="size-4" />
-              ) : (
-                <ChevronRight className="size-4" />
-              ),
-          }}
+          components={{Chevron}}
           footer={
             <div className="border-base-300 mt-2 flex justify-center border-t pt-2">
               <button
