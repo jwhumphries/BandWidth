@@ -14,15 +14,16 @@ before adding features. Implementation plans live in
 
 All checks and builds run through Dagger. Do not run `go test`,
 `golangci-lint`, `eslint`, `prettier`, `tsc`, or `vitest` directly on the
-host — use `just` (or `dagger call ...`). The exceptions are the dev loop
-(`just dev` runs air and vite inside a Docker Compose dev container) and
+host — use `task` (or `dagger call ...`). The exceptions are the dev loop
+(`task dev` runs air and vite inside a Docker Compose dev container) and
 dependency management (`go get`, `bun add`).
 
-- `just dev` — hot-reload dev loop (Go API :8080, Vite :3000; open :3000)
-- `just check` — lint-go, lint-js, typecheck, format-check, test-go,
+- `task dev` — hot-reload dev loop (Go API :8080, Vite :3000; open :3000)
+- `task check` — lint-go, lint-js, typecheck, format-check, test-go,
   test-frontend, all in parallel in one Dagger session
-- `just fmt` / `just format` — goimports / Prettier write mode
-- `just build` — production container tarball at `tmp/bandwidth-image.tar`
+- `task fmt` — goimports and Prettier write mode
+- `task build` — linux binary at `bin/bandwidth`; `task release` loads the
+  production image into Docker
 
 ## Architecture
 
@@ -56,12 +57,12 @@ dependency management (`go get`, `bun add`).
   (the manifest is complete but icons is empty; not yet installable — see Task 7
   of the PWA plan).
 - `scripts/develop.sh` — the dev loop run inside the Compose dev container
-  by `just dev` (bun install, then vite + air concurrently)
+  by `task dev` (bun install, then vite + air concurrently)
 - `.github/` — GitHub Actions CI (`workflows/ci.yml` calls the same Dagger
-  functions as `just`), Renovate config, and `workflows/publish.yml` (publish
+  functions as `task`), Renovate config, and `workflows/publish.yml` (publish
   to GHCR via Dagger `Publish` function, then `flyctl deploy --remote-only` to
   fly.io on pushes to `main`)
-- `.dagger/` — CI pipeline; the justfile is a thin wrapper over it. The
+- `.dagger/` — CI pipeline; `Taskfile.yml` is a thin wrapper over it. The
   `Publish` function builds the `Release` container and pushes `:version` +
   `:latest` tags to a registry (default `ghcr.io/jwhumphries/bandwidth`).
 - `fly.toml` — single always-on machine (SQLite cannot multi-attach) with a
