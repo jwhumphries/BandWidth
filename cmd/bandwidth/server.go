@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/signal"
 	"strings"
+	"sync"
 	"syscall"
 	"time"
 
@@ -59,14 +60,14 @@ func runServer(ctx context.Context, cfg config.Config) error {
 	if err != nil {
 		return err
 	}
-	srv := &http.Server{
-		Addr:              cfg.Addr,
-		Handler:           e,
-		ReadHeaderTimeout: 10 * time.Second,
-	}
 
 	ctx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
-	defer stop()
+	var jobs sync.WaitGroup
+	defer func() {
+		stop()
+		jobs.Wait()
+	}()
+	context.AfterFunc(ctx, func() { logger.Info("shutting down") })
 
 	// Expired sessions, reset tokens, and dead invites accumulate otherwise;
 	// purge at startup and daily while the (always-on) machine runs.
@@ -75,7 +76,7 @@ func runServer(ctx context.Context, cfg config.Config) error {
 			logger.Warn("purging expired rows", "error", err)
 		}
 	}
-	go func() {
+	jobs.Go(func() {
 		purge()
 		ticker := time.NewTicker(24 * time.Hour)
 		defer ticker.Stop()
@@ -87,26 +88,22 @@ func runServer(ctx context.Context, cfg config.Config) error {
 				purge()
 			}
 		}
-	}()
+	})
 
-	errCh := make(chan error, 1)
-	go func() {
-		logger.Info("starting server", "addr", srv.Addr, "version", version.Version)
-		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
-			errCh <- err
-		}
-	}()
-
-	select {
-	case err := <-errCh:
-		return err
-	case <-ctx.Done():
-	}
-
-	logger.Info("shutting down")
-	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	defer cancel()
-	return srv.Shutdown(shutdownCtx)
+	logger.Info("starting server", "addr", cfg.Addr, "version", version.Version)
+	var shutdownErr error
+	err = echo.StartConfig{
+		Address:         cfg.Addr,
+		HideBanner:      true,
+		HidePort:        true,
+		GracefulTimeout: 10 * time.Second,
+		OnShutdownError: func(err error) { shutdownErr = err },
+		BeforeServeFunc: func(s *http.Server) error {
+			s.ReadHeaderTimeout = 10 * time.Second
+			return nil
+		},
+	}.Start(ctx, e)
+	return errors.Join(err, shutdownErr)
 }
 
 // maxBodyBytes caps request bodies well above the largest legitimate
