@@ -1,5 +1,5 @@
 import {ArrowLeft, FolderTree, Link2, Repeat, Trash2} from 'lucide-react';
-import {useEffect, useState} from 'react';
+import {useState} from 'react';
 import type {SubmitEvent} from 'react';
 import {Link, useNavigate, useParams} from 'react-router';
 import {DatePicker} from '../components/DatePicker';
@@ -15,6 +15,12 @@ import {
 } from '../api/songs';
 import {localToday} from '../lib/dates';
 import type {SongStatus} from '../api/types';
+
+interface SongDraft {
+  title: string;
+  artist: string;
+  notes: string;
+}
 
 const statusOptions: Array<{value: SongStatus; label: string}> = [
   {value: 'not_learned', label: 'Not learned'},
@@ -32,20 +38,9 @@ export function SongPage() {
   const deleteSong = useDeleteSong();
   const logPractice = useLogPractice();
 
-  const [title, setTitle] = useState('');
-  const [artist, setArtist] = useState('');
-  const [notes, setNotes] = useState('');
-  const [dirty, setDirty] = useState(false);
+  const [draft, setDraft] = useState<SongDraft | null>(null);
   const [backfill, setBackfill] = useState('');
   const [confirming, setConfirming] = useState(false);
-
-  useEffect(() => {
-    if (song && !dirty) {
-      setTitle(song.title);
-      setArtist(song.artist);
-      setNotes(song.notes);
-    }
-  }, [song, dirty]);
 
   if (isPending) {
     return (
@@ -70,6 +65,12 @@ export function SongPage() {
     );
   }
 
+  const form = draft ?? {
+    title: song.title,
+    artist: song.artist,
+    notes: song.notes,
+  };
+  const {title, artist, notes} = form;
   const isBandSong = song.band !== undefined;
 
   const save = (e: SubmitEvent<HTMLFormElement>) => {
@@ -77,7 +78,7 @@ export function SongPage() {
     // A band song's title/artist are band-owned; sending them (even
     // unchanged) makes the server reject the whole update with 403.
     updateSong.mutate(isBandSong ? {notes} : {title, artist, notes}, {
-      onSuccess: () => setDirty(false),
+      onSuccess: () => setDraft(null),
     });
   };
 
@@ -103,8 +104,7 @@ export function SongPage() {
             className="input w-full"
             value={title}
             onChange={e => {
-              setDirty(true);
-              setTitle(e.target.value);
+              setDraft({...form, title: e.target.value});
             }}
             required
             disabled={isBandSong}
@@ -117,8 +117,7 @@ export function SongPage() {
             className="input w-full"
             value={artist}
             onChange={e => {
-              setDirty(true);
-              setArtist(e.target.value);
+              setDraft({...form, artist: e.target.value});
             }}
             disabled={isBandSong}
           />
@@ -147,8 +146,7 @@ export function SongPage() {
             className="textarea min-h-32 w-full"
             value={notes}
             onChange={e => {
-              setDirty(true);
-              setNotes(e.target.value);
+              setDraft({...form, notes: e.target.value});
             }}
           />
           {updateSong.error && (

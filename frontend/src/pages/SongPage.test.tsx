@@ -152,7 +152,7 @@ describe('SongPage band song', () => {
       screen.queryByRole('button', {name: /delete song/i}),
     ).not.toBeInTheDocument();
     // The member can still file a band song into their personal folders.
-    expect(screen.getByText('Faves')).toBeInTheDocument();
+    expect(await screen.findByText('Faves')).toBeInTheDocument();
     expect(screen.getByRole('checkbox', {name: 'Faves'})).not.toBeChecked();
   });
 

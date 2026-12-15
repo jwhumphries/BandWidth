@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react';
+import {useState} from 'react';
 import type {SubmitEvent} from 'react';
 import {useNavigate} from 'react-router';
 import {ConfirmModal} from '../songs/ConfirmModal';
@@ -11,10 +11,13 @@ export function BandSettings({band}: {band: BandDetail}) {
   const renameBand = useRenameBand(band.id);
   const deleteBand = useDeleteBand();
   const navigate = useNavigate();
-  const [name, setName] = useState(band.name);
-  useEffect(() => {
-    setName(band.name);
-  }, [band.id, band.name]);
+  // An edit is dropped when the band, or its saved name, changes underneath it.
+  const source = `${band.id}:${band.name}`;
+  const [draft, setDraft] = useState<{source: string; name: string} | null>(
+    null,
+  );
+  const name = draft?.source === source ? draft.name : band.name;
+  const setName = (value: string) => setDraft({source, name: value});
   const [confirming, setConfirming] = useState(false);
   const isCreator = me?.id === band.creatorId;
 
