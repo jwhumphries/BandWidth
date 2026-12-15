@@ -4,6 +4,7 @@ import (
 	"log/slog"
 	"net/http"
 	"strings"
+	"sync"
 
 	"github.com/labstack/echo/v5"
 
@@ -21,6 +22,9 @@ type API struct {
 	BaseURL       string
 	SecureCookies bool
 	AdminEmails   map[string]bool
+
+	dummyHashOnce sync.Once
+	dummyHash     string
 }
 
 // IsAdminEmail reports whether email belongs to a configured site admin.
@@ -47,7 +51,7 @@ func (a *API) userResponse(u *model.User) map[string]any {
 }
 
 func (a *API) setSessionCookie(c *echo.Context, token string) {
-	c.SetCookie(&http.Cookie{
+	c.SetCookie(&http.Cookie{ //nolint:gosec // G124: Secure follows BANDWIDTH_SECURE_COOKIES, false only for plain-HTTP local dev
 		Name:     auth.SessionCookieName,
 		Value:    token,
 		Path:     "/",
@@ -59,7 +63,7 @@ func (a *API) setSessionCookie(c *echo.Context, token string) {
 }
 
 func (a *API) clearSessionCookie(c *echo.Context) {
-	c.SetCookie(&http.Cookie{
+	c.SetCookie(&http.Cookie{ //nolint:gosec // G124: Secure follows BANDWIDTH_SECURE_COOKIES, false only for plain-HTTP local dev
 		Name:     auth.SessionCookieName,
 		Value:    "",
 		Path:     "/",

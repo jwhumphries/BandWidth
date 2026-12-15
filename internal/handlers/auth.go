@@ -4,7 +4,6 @@ import (
 	"net/http"
 	netmail "net/mail"
 	"strings"
-	"sync"
 
 	"github.com/labstack/echo/v5"
 
@@ -35,13 +34,16 @@ func validUsername(s string) bool {
 // timing does not reveal whether a username or email exists. Computed
 // lazily: the argon2id hash is memory-hard and would otherwise slow every
 // process start.
-var dummyPasswordHash = sync.OnceValue(func() string {
-	hash, err := auth.HashPassword(auth.NewToken())
-	if err != nil {
-		panic(err)
-	}
-	return hash
-})
+func (a *API) dummyPasswordHash() string {
+	a.dummyHashOnce.Do(func() {
+		hash, err := auth.HashPassword(auth.NewToken())
+		if err != nil {
+			panic(err)
+		}
+		a.dummyHash = hash
+	})
+	return a.dummyHash
+}
 
 type signupRequest struct {
 	Username string `json:"username"`
@@ -121,7 +123,7 @@ func (a *API) Login(c *echo.Context) error {
 	if err != nil {
 		// Burn a comparable hash verification so unknown accounts are not
 		// distinguishable from wrong passwords by timing.
-		auth.VerifyPassword(req.Password, dummyPasswordHash())
+		auth.VerifyPassword(req.Password, a.dummyPasswordHash())
 		return echo.NewHTTPError(http.StatusUnauthorized, "invalid credentials")
 	}
 	if !auth.VerifyPassword(req.Password, user.PasswordHash) {

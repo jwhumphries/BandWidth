@@ -31,7 +31,7 @@ func testServer(t *testing.T) *echo.Echo {
 		}
 	})
 	api := &handlers.API{Repo: repo, Mailer: mail.Disabled{}, BaseURL: "http://test"}
-	e, err := newEcho(slog.New(slog.NewTextHandler(io.Discard, nil)), api)
+	e, err := newEcho(slog.New(slog.DiscardHandler), api)
 	if err != nil {
 		t.Fatal(err)
 	}

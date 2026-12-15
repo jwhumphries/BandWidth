@@ -252,16 +252,18 @@ func newEcho(logger *slog.Logger, api *handlers.API) (*echo.Echo, error) {
 	return e, nil
 }
 
-// sensitivePathPrefixes carries a raw secret (an invite token) in the URL
+// sensitivePathPrefixes lists paths that carry a raw secret (an invite token) in the URL
 // itself. Declared next to the routes that register them (see
 // PreviewInviteLink's registration and App.tsx's /join/:token route) so a
 // new token-bearing route is harder to add without also marking it here.
-var sensitivePathPrefixes = []string{"/api/invites/link/", "/join/"}
+func sensitivePathPrefixes() []string {
+	return []string{"/api/invites/link/", "/join/"}
+}
 
 // redactPath hides secrets that travel in URL paths (invite tokens are
 // stored only as hashes; logging the raw path would defeat that).
 func redactPath(path string) string {
-	for _, prefix := range sensitivePathPrefixes {
+	for _, prefix := range sensitivePathPrefixes() {
 		if strings.HasPrefix(path, prefix) {
 			return prefix + "[redacted]"
 		}

@@ -57,8 +57,9 @@ func sessionCookie(t *testing.T, rec *httptest.ResponseRecorder) *http.Cookie {
 }
 
 func TestDummyPasswordHash(t *testing.T) {
-	h1 := dummyPasswordHash()
-	h2 := dummyPasswordHash()
+	api := &API{}
+	h1 := api.dummyPasswordHash()
+	h2 := api.dummyPasswordHash()
 	if h1 == "" {
 		t.Fatal("dummy hash is empty")
 	}
