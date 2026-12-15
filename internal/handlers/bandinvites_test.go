@@ -110,7 +110,7 @@ func TestDirectInviteFlow(t *testing.T) {
 	if rec.Code != http.StatusOK {
 		t.Fatalf("accept: %d %s", rec.Code, rec.Body.String())
 	}
-	role, err := api.Repo.MemberRole(band, mustUserID(t, api, "bob"))
+	role, err := api.Repo.MemberRole(t.Context(), band, mustUserID(t, api, "bob"))
 	if err != nil || role != model.RoleEditor {
 		t.Fatalf("bob role = %q, %v", role, err)
 	}
@@ -162,7 +162,7 @@ func TestLinkInviteFlow(t *testing.T) {
 	if rec.Code != http.StatusOK {
 		t.Fatalf("join: %d %s", rec.Code, rec.Body.String())
 	}
-	role, _ := api.Repo.MemberRole(band, mustUserID(t, api, "bob"))
+	role, _ := api.Repo.MemberRole(t.Context(), band, mustUserID(t, api, "bob"))
 	if role != model.RoleViewer {
 		t.Errorf("joined role = %q", role)
 	}

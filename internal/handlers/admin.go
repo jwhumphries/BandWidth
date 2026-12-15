@@ -40,7 +40,7 @@ func adminAllowedEmailID(c *echo.Context) (uint, error) {
 
 // AdminUsers lists every account.
 func (a *API) AdminUsers(c *echo.Context) error {
-	users, err := a.Repo.AllUsers()
+	users, err := a.Repo.AllUsers(c.Request().Context())
 	if err != nil {
 		return err
 	}
@@ -61,10 +61,10 @@ func (a *API) AdminDeleteUser(c *echo.Context) error {
 	if id == admin.ID {
 		return echo.NewHTTPError(http.StatusBadRequest, "cannot delete your own account")
 	}
-	if _, err := a.Repo.UserByID(id); err != nil {
+	if _, err := a.Repo.UserByID(c.Request().Context(), id); err != nil {
 		return notFoundOr(err, "user")
 	}
-	if err := a.Repo.DeleteUser(id); err != nil {
+	if err := a.Repo.DeleteUser(c.Request().Context(), id); err != nil {
 		return err
 	}
 	a.logger().Info("admin deleted user", "admin", admin.Email, "targetUserId", id)
@@ -73,7 +73,7 @@ func (a *API) AdminDeleteUser(c *echo.Context) error {
 
 // AdminBands lists every band.
 func (a *API) AdminBands(c *echo.Context) error {
-	bands, err := a.Repo.AllBands()
+	bands, err := a.Repo.AllBands(c.Request().Context())
 	if err != nil {
 		return err
 	}
@@ -90,10 +90,10 @@ func (a *API) AdminDeleteBand(c *echo.Context) error {
 	if err != nil {
 		return err
 	}
-	if _, err := a.Repo.BandByID(id); err != nil {
+	if _, err := a.Repo.BandByID(c.Request().Context(), id); err != nil {
 		return notFoundOr(err, "band")
 	}
-	if err := a.Repo.DeleteBand(id); err != nil {
+	if err := a.Repo.DeleteBand(c.Request().Context(), id); err != nil {
 		return err
 	}
 	a.logger().Info("admin deleted band", "admin", admin.Email, "targetBandId", id)
@@ -102,11 +102,11 @@ func (a *API) AdminDeleteBand(c *echo.Context) error {
 
 // AdminGetAccessPolicy returns the signup gate state and its allow-list.
 func (a *API) AdminGetAccessPolicy(c *echo.Context) error {
-	enabled, err := a.Repo.AccessPolicyEnabled()
+	enabled, err := a.Repo.AccessPolicyEnabled(c.Request().Context())
 	if err != nil {
 		return err
 	}
-	emails, err := a.Repo.AllowedEmails()
+	emails, err := a.Repo.AllowedEmails(c.Request().Context())
 	if err != nil {
 		return err
 	}
@@ -130,7 +130,7 @@ func (a *API) AdminSetAccessPolicy(c *echo.Context) error {
 	if err := c.Bind(&req); err != nil {
 		return echo.NewHTTPError(http.StatusBadRequest, "invalid request body")
 	}
-	if err := a.Repo.SetAccessPolicyEnabled(req.Enabled); err != nil {
+	if err := a.Repo.SetAccessPolicyEnabled(c.Request().Context(), req.Enabled); err != nil {
 		return err
 	}
 	a.logger().Info("admin changed access policy", "admin", admin.Email, "enabled", req.Enabled)
@@ -155,7 +155,7 @@ func (a *API) AdminAddAllowedEmail(c *echo.Context) error {
 	if !validEmail(email) {
 		return echo.NewHTTPError(http.StatusBadRequest, "a valid email address is required")
 	}
-	entry, err := a.Repo.AddAllowedEmail(email, admin.ID)
+	entry, err := a.Repo.AddAllowedEmail(c.Request().Context(), email, admin.ID)
 	if err != nil {
 		if repository.IsDuplicate(err) {
 			return echo.NewHTTPError(http.StatusConflict, "email already on the allow-list")
@@ -180,7 +180,7 @@ func (a *API) AdminRemoveAllowedEmail(c *echo.Context) error {
 	if err != nil {
 		return err
 	}
-	if err := a.Repo.RemoveAllowedEmail(id); err != nil {
+	if err := a.Repo.RemoveAllowedEmail(c.Request().Context(), id); err != nil {
 		return notFoundOr(err, "allow-list entry")
 	}
 	a.logger().Info("admin removed allowed email", "admin", admin.Email, "targetEntryId", id)

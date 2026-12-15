@@ -11,6 +11,8 @@ import (
 	"testing"
 
 	"github.com/labstack/echo/v5"
+
+	"github.com/jwhumphries/bandwidth/internal/repository"
 )
 
 func TestErrorHandler(t *testing.T) {
@@ -27,6 +29,7 @@ func TestErrorHandler(t *testing.T) {
 		{name: "4xx passes through", method: http.MethodGet, err: echo.NewHTTPError(http.StatusConflict, "username or email already taken"), wantStatus: http.StatusConflict, wantBody: `{"message":"username or email already taken"}`},
 		{name: "4xx without message uses status text", method: http.MethodGet, err: echo.ErrNotFound, wantStatus: http.StatusNotFound, wantBody: `{"message":"Not Found"}`},
 		{name: "5xx HTTPError keeps its message", method: http.MethodGet, err: echo.NewHTTPError(http.StatusInternalServerError, "user not in context"), wantStatus: http.StatusInternalServerError, wantBody: `{"message":"user not in context"}`, wantLogged: true},
+		{name: "repository not found is a 404", method: http.MethodGet, err: fmt.Errorf("loading song: %w", repository.ErrNotFound), wantStatus: http.StatusNotFound, wantBody: `{"message":"Not Found"}`},
 		{name: "HEAD gets no body", method: http.MethodHead, err: cause, wantStatus: http.StatusInternalServerError, wantLogged: true},
 	}
 	for _, tt := range tests {

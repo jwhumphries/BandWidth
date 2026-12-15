@@ -1,16 +1,17 @@
 package handlers
 
 import (
+	"context"
 	"errors"
 	"net/http"
 	"strconv"
 	"strings"
 
 	"github.com/labstack/echo/v5"
-	"gorm.io/gorm"
 
 	appmw "github.com/jwhumphries/bandwidth/internal/middleware"
 	"github.com/jwhumphries/bandwidth/internal/model"
+	"github.com/jwhumphries/bandwidth/internal/repository"
 )
 
 const (
@@ -27,9 +28,9 @@ func songID(c *echo.Context) (uint, error) {
 	return uint(id), nil
 }
 
-// notFoundOr maps gorm.ErrRecordNotFound to a 404 and passes other errors through.
+// notFoundOr maps repository.ErrNotFound to a 404 and passes other errors through.
 func notFoundOr(err error, what string) error {
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, repository.ErrNotFound) {
 		return echo.NewHTTPError(http.StatusNotFound, what+" not found")
 	}
 	return err
@@ -37,20 +38,20 @@ func notFoundOr(err error, what string) error {
 
 // songDetailResponse builds the flat detail payload for one song. The bands
 // plan adds a nested "band" object alongside these fields.
-func (a *API) songDetailResponse(song *model.Song, userID uint) (map[string]any, error) {
+func (a *API) songDetailResponse(ctx context.Context, song *model.Song, userID uint) (map[string]any, error) {
 	status := model.StatusNotLearned
 	notes := ""
-	if ann, err := a.Repo.AnnotationForSongUser(song.ID, userID); err == nil {
+	if ann, err := a.Repo.AnnotationForSongUser(ctx, song.ID, userID); err == nil {
 		status = ann.Status
 		notes = ann.Notes
-	} else if !errors.Is(err, gorm.ErrRecordNotFound) {
+	} else if !errors.Is(err, repository.ErrNotFound) {
 		return nil, err
 	}
-	resources, err := a.Repo.ResourcesForSongUser(song.ID, userID)
+	resources, err := a.Repo.ResourcesForSongUser(ctx, song.ID, userID)
 	if err != nil {
 		return nil, err
 	}
-	last, count, err := a.Repo.PracticeStats(song.ID, userID)
+	last, count, err := a.Repo.PracticeStats(ctx, song.ID, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -71,11 +72,11 @@ func (a *API) songDetailResponse(song *model.Song, userID uint) (map[string]any,
 		"practiceCount":   count,
 	}
 	if song.OwnerBandID != nil {
-		band, err := a.Repo.BandByID(*song.OwnerBandID)
+		band, err := a.Repo.BandByID(ctx, *song.OwnerBandID)
 		if err != nil {
 			return nil, err
 		}
-		bandLayer, err := a.bandSongDetailResponse(song, *song.OwnerBandID)
+		bandLayer, err := a.bandSongDetailResponse(ctx, song, *song.OwnerBandID)
 		if err != nil {
 			return nil, err
 		}
@@ -98,7 +99,7 @@ func (a *API) Songs(c *echo.Context) error {
 	if user == nil {
 		return echo.NewHTTPError(http.StatusInternalServerError, "user not in context")
 	}
-	items, err := a.Repo.SongsForUser(user.ID)
+	items, err := a.Repo.SongsForUser(c.Request().Context(), user.ID)
 	if err != nil {
 		return err
 	}
@@ -130,11 +131,11 @@ func (a *API) CreateSong(c *echo.Context) error {
 		return echo.NewHTTPError(http.StatusBadRequest,
 			"artist must be at most 200 characters")
 	}
-	song, err := a.Repo.CreateSong(user.ID, req.Title, req.Artist)
+	song, err := a.Repo.CreateSong(c.Request().Context(), user.ID, req.Title, req.Artist)
 	if err != nil {
 		return err
 	}
-	detail, err := a.songDetailResponse(song, user.ID)
+	detail, err := a.songDetailResponse(c.Request().Context(), song, user.ID)
 	if err != nil {
 		return err
 	}
@@ -151,11 +152,11 @@ func (a *API) Song(c *echo.Context) error {
 	if err != nil {
 		return err
 	}
-	song, err := a.Repo.SongVisibleToUser(id, user.ID)
+	song, err := a.Repo.SongVisibleToUser(c.Request().Context(), id, user.ID)
 	if err != nil {
 		return notFoundOr(err, "song")
 	}
-	detail, err := a.songDetailResponse(song, user.ID)
+	detail, err := a.songDetailResponse(c.Request().Context(), song, user.ID)
 	if err != nil {
 		return err
 	}
@@ -179,7 +180,7 @@ func (a *API) UpdateSong(c *echo.Context) error {
 	if err != nil {
 		return err
 	}
-	song, err := a.Repo.SongVisibleToUser(id, user.ID)
+	song, err := a.Repo.SongVisibleToUser(c.Request().Context(), id, user.ID)
 	if err != nil {
 		return notFoundOr(err, "song")
 	}
@@ -231,17 +232,17 @@ func (a *API) UpdateSong(c *echo.Context) error {
 		if stagedArtist != nil {
 			song.Artist = *stagedArtist
 		}
-		if err := a.Repo.SaveSong(song); err != nil {
+		if err := a.Repo.SaveSong(c.Request().Context(), song); err != nil {
 			return err
 		}
 	}
 	if status != nil || req.Notes != nil {
-		if err := a.Repo.UpsertAnnotation(song.ID, user.ID, status, req.Notes); err != nil {
+		if err := a.Repo.UpsertAnnotation(c.Request().Context(), song.ID, user.ID, status, req.Notes); err != nil {
 			return err
 		}
 	}
 
-	detail, err := a.songDetailResponse(song, user.ID)
+	detail, err := a.songDetailResponse(c.Request().Context(), song, user.ID)
 	if err != nil {
 		return err
 	}
@@ -258,7 +259,7 @@ func (a *API) DeleteSong(c *echo.Context) error {
 	if err != nil {
 		return err
 	}
-	song, err := a.Repo.SongVisibleToUser(id, user.ID)
+	song, err := a.Repo.SongVisibleToUser(c.Request().Context(), id, user.ID)
 	if err != nil {
 		return notFoundOr(err, "song")
 	}
@@ -266,7 +267,7 @@ func (a *API) DeleteSong(c *echo.Context) error {
 		return echo.NewHTTPError(http.StatusForbidden,
 			"band songs cannot be deleted from your library")
 	}
-	if err := a.Repo.DeleteSong(song.ID, user.ID); err != nil {
+	if err := a.Repo.DeleteSong(c.Request().Context(), song.ID, user.ID); err != nil {
 		return notFoundOr(err, "song")
 	}
 	return c.NoContent(http.StatusNoContent)

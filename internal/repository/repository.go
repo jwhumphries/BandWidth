@@ -1,7 +1,9 @@
-// Package repository is the persistence layer over SQLite/GORM.
+// Package repository is the persistence layer over SQLite/GORM. It is the
+// only package that imports gorm.
 package repository
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -13,6 +15,17 @@ import (
 	"github.com/jwhumphries/bandwidth/internal/model"
 )
 
+// ErrNotFound is returned when a requested row does not exist.
+var ErrNotFound = errors.New("not found")
+
+// notFound maps gorm's not-found error to ErrNotFound.
+func notFound(err error) error {
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return ErrNotFound
+	}
+	return err
+}
+
 // Repo provides all database operations.
 type Repo struct {
 	db *gorm.DB
@@ -22,7 +35,7 @@ type Repo struct {
 // and migrates the schema. Use ":memory:" for tests.
 func Open(path string) (*Repo, error) {
 	if path != ":memory:" {
-		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		if err := os.MkdirAll(filepath.Dir(path), 0o750); err != nil {
 			return nil, fmt.Errorf("create database directory: %w", err)
 		}
 	}

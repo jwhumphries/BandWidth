@@ -30,7 +30,7 @@ func TestBandRehearsalAndResources(t *testing.T) {
 	alice := signupAndCookie(t, e, "alice")
 	bob := signupAndCookie(t, e, "bob")
 	band := createBandFor(t, e, alice, "Band")
-	_ = api.Repo.AddMember(band, mustUserID(t, api, "bob"), model.RoleViewer)
+	_ = api.Repo.AddMember(t.Context(), band, mustUserID(t, api, "bob"), model.RoleViewer)
 	song := createBandSongFor(t, e, alice, band, "Wonderwall")
 
 	base := fmt.Sprintf("/api/bands/%d/songs/%d", band, song)

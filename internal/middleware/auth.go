@@ -21,7 +21,7 @@ func RequireAuth(repo *repository.Repo) echo.MiddlewareFunc {
 			if err != nil || cookie.Value == "" {
 				return echo.NewHTTPError(http.StatusUnauthorized, "authentication required")
 			}
-			user, err := repo.SessionUser(cookie.Value)
+			user, err := repo.SessionUser(c.Request().Context(), cookie.Value)
 			if err != nil {
 				return echo.NewHTTPError(http.StatusUnauthorized, "authentication required")
 			}

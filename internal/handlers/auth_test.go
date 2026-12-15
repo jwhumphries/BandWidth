@@ -57,8 +57,9 @@ func sessionCookie(t *testing.T, rec *httptest.ResponseRecorder) *http.Cookie {
 }
 
 func TestDummyPasswordHash(t *testing.T) {
-	h1 := dummyPasswordHash()
-	h2 := dummyPasswordHash()
+	api := &API{}
+	h1 := api.dummyPasswordHash()
+	h2 := api.dummyPasswordHash()
 	if h1 == "" {
 		t.Fatal("dummy hash is empty")
 	}
@@ -169,15 +170,15 @@ func TestLoginWithTOTP(t *testing.T) {
 	postJSON(e, "/api/auth/signup", `{"username":"alice","email":"alice@example.com","password":"hunter2hunter2"}`)
 
 	// Enroll 2FA directly through the repo.
-	user, _ := api.Repo.UserByLogin("alice")
+	user, _ := api.Repo.UserByLogin(t.Context(), "alice")
 	key, _ := auth.NewTOTPKey("alice")
 	now := time.Now()
 	user.TOTPSecret = key.Secret
 	user.TOTPConfirmedAt = &now
-	if err := api.Repo.SaveUser(user); err != nil {
+	if err := api.Repo.SaveUser(t.Context(), user); err != nil {
 		t.Fatal(err)
 	}
-	if err := api.Repo.ReplaceBackupCodes(user.ID, []string{"AAAA-BBBB"}); err != nil {
+	if err := api.Repo.ReplaceBackupCodes(t.Context(), user.ID, []string{"AAAA-BBBB"}); err != nil {
 		t.Fatal(err)
 	}
 
@@ -229,7 +230,7 @@ func TestLoginWithTOTP(t *testing.T) {
 
 func TestSignupAccessPolicy(t *testing.T) {
 	e, api := newTestAPI(t)
-	if err := api.Repo.SetAccessPolicyEnabled(true); err != nil {
+	if err := api.Repo.SetAccessPolicyEnabled(t.Context(), true); err != nil {
 		t.Fatal(err)
 	}
 
@@ -239,8 +240,8 @@ func TestSignupAccessPolicy(t *testing.T) {
 		t.Fatalf("status = %d, want 403", rec.Code)
 	}
 
-	admin, _ := api.Repo.CreateUser("admin", "admin@example.com", "h")
-	if _, err := api.Repo.AddAllowedEmail("friend@example.com", admin.ID); err != nil {
+	admin, _ := api.Repo.CreateUser(t.Context(), "admin", "admin@example.com", "h")
+	if _, err := api.Repo.AddAllowedEmail(t.Context(), "friend@example.com", admin.ID); err != nil {
 		t.Fatal(err)
 	}
 	rec = postJSON(e, "/api/auth/signup",
@@ -253,7 +254,7 @@ func TestSignupAccessPolicy(t *testing.T) {
 func TestSignupAccessPolicyAllowsAdminEmail(t *testing.T) {
 	e, api := newTestAPI(t)
 	api.AdminEmails = map[string]bool{"admin@example.com": true}
-	if err := api.Repo.SetAccessPolicyEnabled(true); err != nil {
+	if err := api.Repo.SetAccessPolicyEnabled(t.Context(), true); err != nil {
 		t.Fatal(err)
 	}
 

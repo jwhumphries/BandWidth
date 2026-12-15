@@ -27,7 +27,7 @@ func (a *API) TwoFactorSetup(c *echo.Context) error {
 	}
 	user.TOTPSecret = key.Secret
 	user.TOTPConfirmedAt = nil
-	if err := a.Repo.SaveUser(user); err != nil {
+	if err := a.Repo.SaveUser(c.Request().Context(), user); err != nil {
 		return err
 	}
 	return c.JSON(http.StatusOK, map[string]string{
@@ -59,11 +59,11 @@ func (a *API) TwoFactorVerify(c *echo.Context) error {
 
 	now := time.Now()
 	user.TOTPConfirmedAt = &now
-	if err := a.Repo.SaveUser(user); err != nil {
+	if err := a.Repo.SaveUser(c.Request().Context(), user); err != nil {
 		return err
 	}
 	codes := auth.NewBackupCodes()
-	if err := a.Repo.ReplaceBackupCodes(user.ID, codes); err != nil {
+	if err := a.Repo.ReplaceBackupCodes(c.Request().Context(), user.ID, codes); err != nil {
 		return err
 	}
 	return c.JSON(http.StatusOK, map[string]any{"backupCodes": codes})
@@ -85,16 +85,16 @@ func (a *API) TwoFactorDisable(c *echo.Context) error {
 	}
 	code := strings.ToUpper(strings.TrimSpace(req.Code))
 	if !auth.ValidateTOTP(code, user.TOTPSecret) &&
-		!a.Repo.ConsumeBackupCode(user.ID, code) {
+		!a.Repo.ConsumeBackupCode(c.Request().Context(), user.ID, code) {
 		return echo.NewHTTPError(http.StatusBadRequest, "invalid two-factor code")
 	}
 
 	user.TOTPSecret = ""
 	user.TOTPConfirmedAt = nil
-	if err := a.Repo.SaveUser(user); err != nil {
+	if err := a.Repo.SaveUser(c.Request().Context(), user); err != nil {
 		return err
 	}
-	if err := a.Repo.DeleteBackupCodes(user.ID); err != nil {
+	if err := a.Repo.DeleteBackupCodes(c.Request().Context(), user.ID); err != nil {
 		return err
 	}
 	return c.JSON(http.StatusOK, a.userResponse(user))

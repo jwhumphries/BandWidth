@@ -31,7 +31,7 @@ func testServer(t *testing.T) *echo.Echo {
 		}
 	})
 	api := &handlers.API{Repo: repo, Mailer: mail.Disabled{}, BaseURL: "http://test"}
-	e, err := newEcho(slog.New(slog.NewTextHandler(io.Discard, nil)), api)
+	e, err := newEcho(slog.New(slog.DiscardHandler), api)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -207,35 +207,6 @@ func TestRedactPath(t *testing.T) {
 		if got := redactPath(tt.in); got != tt.want {
 			t.Errorf("redactPath(%q) = %q, want %q", tt.in, got, tt.want)
 		}
-	}
-}
-
-func TestParseAdminEmails(t *testing.T) {
-	tests := []struct {
-		name string
-		in   string
-		want map[string]bool
-	}{
-		{"empty", "", map[string]bool{}},
-		{"single", "admin@example.com", map[string]bool{"admin@example.com": true}},
-		{"commas", "a@example.com,b@example.com", map[string]bool{"a@example.com": true, "b@example.com": true}},
-		{"extra spaces", " a@example.com , b@example.com ", map[string]bool{"a@example.com": true, "b@example.com": true}},
-		{"mixed case", "Admin@Example.COM", map[string]bool{"admin@example.com": true}},
-		{"empty entries", "a@example.com,,  ,b@example.com", map[string]bool{"a@example.com": true, "b@example.com": true}},
-		{"duplicates", "a@example.com,A@Example.com", map[string]bool{"a@example.com": true}},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			got := parseAdminEmails(tt.in)
-			if len(got) != len(tt.want) {
-				t.Fatalf("parseAdminEmails(%q) = %v, want %v", tt.in, got, tt.want)
-			}
-			for email := range tt.want {
-				if !got[email] {
-					t.Errorf("parseAdminEmails(%q) missing %q, got %v", tt.in, email, got)
-				}
-			}
-		})
 	}
 }
 

@@ -1,6 +1,8 @@
 package repository
 
 import (
+	"context"
+
 	"gorm.io/gorm"
 
 	"github.com/jwhumphries/bandwidth/internal/model"
@@ -93,11 +95,11 @@ func deleteBandSongRows(tx *gorm.DB, songID uint) error {
 // DeleteBandSong removes a band-owned song: every member with personal work
 // on it keeps a personal copy, then the band song and its band layer are
 // deleted. Atomic.
-func (r *Repo) DeleteBandSong(songID, bandID uint) error {
-	return r.db.Transaction(func(tx *gorm.DB) error {
+func (r *Repo) DeleteBandSong(ctx context.Context, songID, bandID uint) error {
+	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		var song model.Song
-		if err := tx.Where("id = ? AND owner_band_id = ?", songID, bandID).
-			First(&song).Error; err != nil {
+		if err := notFound(tx.Where("id = ? AND owner_band_id = ?", songID, bandID).
+			First(&song).Error); err != nil {
 			return err
 		}
 		var members []model.BandMember

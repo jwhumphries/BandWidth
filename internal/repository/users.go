@@ -1,6 +1,7 @@
 package repository
 
 import (
+	"context"
 	"strings"
 
 	"gorm.io/gorm"
@@ -24,18 +25,18 @@ func IsDuplicate(err error) bool {
 }
 
 // CreateUser inserts a new user.
-func (r *Repo) CreateUser(username, email, passwordHash string) (*model.User, error) {
+func (r *Repo) CreateUser(ctx context.Context, username, email, passwordHash string) (*model.User, error) {
 	user := &model.User{Username: username, Email: email, PasswordHash: passwordHash}
-	if err := r.db.Create(user).Error; err != nil {
+	if err := r.db.WithContext(ctx).Create(user).Error; err != nil {
 		return nil, err
 	}
 	return user, nil
 }
 
 // UserByLogin finds a user by username or email.
-func (r *Repo) UserByLogin(login string) (*model.User, error) {
+func (r *Repo) UserByLogin(ctx context.Context, login string) (*model.User, error) {
 	var user model.User
-	err := r.db.Where("username = ? OR email = ?", login, login).First(&user).Error
+	err := notFound(r.db.WithContext(ctx).Where("username = ? OR email = ?", login, login).First(&user).Error)
 	if err != nil {
 		return nil, err
 	}
@@ -43,17 +44,17 @@ func (r *Repo) UserByLogin(login string) (*model.User, error) {
 }
 
 // UserByID finds a user by primary key.
-func (r *Repo) UserByID(id uint) (*model.User, error) {
+func (r *Repo) UserByID(ctx context.Context, id uint) (*model.User, error) {
 	var user model.User
-	if err := r.db.First(&user, id).Error; err != nil {
+	if err := notFound(r.db.WithContext(ctx).First(&user, id).Error); err != nil {
 		return nil, err
 	}
 	return &user, nil
 }
 
 // SaveUser persists changes to an existing user.
-func (r *Repo) SaveUser(user *model.User) error {
-	return r.db.Save(user).Error
+func (r *Repo) SaveUser(ctx context.Context, user *model.User) error {
+	return r.db.WithContext(ctx).Save(user).Error
 }
 
 // DeleteUser removes a user and everything they solely own: sessions, 2FA
@@ -62,8 +63,8 @@ func (r *Repo) SaveUser(user *model.User) error {
 // created (cascaded, same as DeleteBand). Their personal layer (annotation/
 // resource/practice rows) on any other band song is also cleared, since
 // there is no longer a user to own a converted copy. Atomic.
-func (r *Repo) DeleteUser(userID uint) error {
-	return r.db.Transaction(func(tx *gorm.DB) error {
+func (r *Repo) DeleteUser(ctx context.Context, userID uint) error {
+	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		var createdBands []model.Band
 		if err := tx.Where("creator_id = ?", userID).Find(&createdBands).Error; err != nil {
 			return err

@@ -20,7 +20,7 @@ func validPracticeDate(date string) bool {
 }
 
 func (a *API) practiceStatsResponse(c *echo.Context, songID, userID uint) error {
-	last, count, err := a.Repo.PracticeStats(songID, userID)
+	last, count, err := a.Repo.PracticeStats(c.Request().Context(), songID, userID)
 	if err != nil {
 		return err
 	}
@@ -44,7 +44,7 @@ func (a *API) LogPractice(c *echo.Context) error {
 	if err != nil {
 		return err
 	}
-	if _, err := a.Repo.SongVisibleToUser(id, user.ID); err != nil {
+	if _, err := a.Repo.SongVisibleToUser(c.Request().Context(), id, user.ID); err != nil {
 		return notFoundOr(err, "song")
 	}
 	var req logPracticeRequest
@@ -57,7 +57,7 @@ func (a *API) LogPractice(c *echo.Context) error {
 	if !validPracticeDate(req.Date) {
 		return echo.NewHTTPError(http.StatusBadRequest, "date must be YYYY-MM-DD and not in the future")
 	}
-	if err := a.Repo.LogPractice(id, user.ID, req.Date); err != nil {
+	if err := a.Repo.LogPractice(c.Request().Context(), id, user.ID, req.Date); err != nil {
 		return err
 	}
 	return a.practiceStatsResponse(c, id, user.ID)
@@ -73,14 +73,14 @@ func (a *API) DeletePractice(c *echo.Context) error {
 	if err != nil {
 		return err
 	}
-	if _, err := a.Repo.SongVisibleToUser(id, user.ID); err != nil {
+	if _, err := a.Repo.SongVisibleToUser(c.Request().Context(), id, user.ID); err != nil {
 		return notFoundOr(err, "song")
 	}
 	date := c.Param("date")
 	if !validPracticeDate(date) {
 		return echo.NewHTTPError(http.StatusBadRequest, "invalid date")
 	}
-	if err := a.Repo.DeletePractice(id, user.ID, date); err != nil {
+	if err := a.Repo.DeletePractice(c.Request().Context(), id, user.ID, date); err != nil {
 		return err
 	}
 	return a.practiceStatsResponse(c, id, user.ID)

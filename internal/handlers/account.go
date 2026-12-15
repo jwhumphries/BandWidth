@@ -50,7 +50,7 @@ func (a *API) UpdateMe(c *echo.Context) error {
 		}
 		user.Email = email
 	}
-	if err := a.Repo.SaveUser(user); err != nil {
+	if err := a.Repo.SaveUser(c.Request().Context(), user); err != nil {
 		if repository.IsDuplicate(err) {
 			return echo.NewHTTPError(http.StatusConflict, "username or email already taken")
 		}
@@ -88,13 +88,13 @@ func (a *API) ChangePassword(c *echo.Context) error {
 		return err
 	}
 	user.PasswordHash = hash
-	if err := a.Repo.SaveUser(user); err != nil {
+	if err := a.Repo.SaveUser(c.Request().Context(), user); err != nil {
 		return err
 	}
-	if err := a.Repo.DeleteUserSessions(user.ID); err != nil {
+	if err := a.Repo.DeleteUserSessions(c.Request().Context(), user.ID); err != nil {
 		return err
 	}
-	token, err := a.Repo.CreateSession(user.ID)
+	token, err := a.Repo.CreateSession(c.Request().Context(), user.ID)
 	if err != nil {
 		return err
 	}

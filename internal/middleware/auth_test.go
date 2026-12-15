@@ -27,8 +27,8 @@ func newAuthedServer(t *testing.T) (*echo.Echo, *repository.Repo) {
 
 func TestRequireAuth(t *testing.T) {
 	e, repo := newAuthedServer(t)
-	user, _ := repo.CreateUser("alice", "alice@example.com", "h")
-	token, _ := repo.CreateSession(user.ID)
+	user, _ := repo.CreateUser(t.Context(), "alice", "alice@example.com", "h")
+	token, _ := repo.CreateSession(t.Context(), user.ID)
 
 	tests := []struct {
 		name       string
@@ -84,10 +84,10 @@ func newAdminServer(t *testing.T) (*echo.Echo, *repository.Repo) {
 
 func TestRequireAdmin(t *testing.T) {
 	e, repo := newAdminServer(t)
-	admin, _ := repo.CreateUser("admin", "admin@example.com", "h")
-	adminToken, _ := repo.CreateSession(admin.ID)
-	member, _ := repo.CreateUser("bob", "bob@example.com", "h")
-	memberToken, _ := repo.CreateSession(member.ID)
+	admin, _ := repo.CreateUser(t.Context(), "admin", "admin@example.com", "h")
+	adminToken, _ := repo.CreateSession(t.Context(), admin.ID)
+	member, _ := repo.CreateUser(t.Context(), "bob", "bob@example.com", "h")
+	memberToken, _ := repo.CreateSession(t.Context(), member.ID)
 
 	tests := []struct {
 		name       string

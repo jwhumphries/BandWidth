@@ -25,7 +25,7 @@ func (a *API) BandFolders(c *echo.Context) error {
 	if err != nil {
 		return err
 	}
-	folders, err := a.Repo.FoldersForBand(bandID)
+	folders, err := a.Repo.FoldersForBand(c.Request().Context(), bandID)
 	if err != nil {
 		return err
 	}
@@ -46,7 +46,7 @@ func (a *API) CreateBandFolder(c *echo.Context) error {
 	if req.Name == "" || len(req.Name) > maxTitleLen {
 		return echo.NewHTTPError(http.StatusBadRequest, "a folder name is required")
 	}
-	folder, err := a.Repo.CreateBandFolder(bandID, req.Name)
+	folder, err := a.Repo.CreateBandFolder(c.Request().Context(), bandID, req.Name)
 	if err != nil {
 		return err
 	}
@@ -71,7 +71,7 @@ func (a *API) UpdateBandFolder(c *echo.Context) error {
 	if req.Name == "" || len(req.Name) > maxTitleLen {
 		return echo.NewHTTPError(http.StatusBadRequest, "a folder name is required")
 	}
-	if err := a.Repo.RenameBandFolder(fid, bandID, req.Name); err != nil {
+	if err := a.Repo.RenameBandFolder(c.Request().Context(), fid, bandID, req.Name); err != nil {
 		return notFoundOr(err, "folder")
 	}
 	return c.NoContent(http.StatusNoContent)
@@ -87,7 +87,7 @@ func (a *API) DeleteBandFolder(c *echo.Context) error {
 	if err != nil {
 		return err
 	}
-	if err := a.Repo.DeleteBandFolder(fid, bandID); err != nil {
+	if err := a.Repo.DeleteBandFolder(c.Request().Context(), fid, bandID); err != nil {
 		return notFoundOr(err, "folder")
 	}
 	return c.NoContent(http.StatusNoContent)
@@ -103,7 +103,7 @@ func (a *API) ReorderBandFolders(c *echo.Context) error {
 	if err := c.Bind(&req); err != nil {
 		return echo.NewHTTPError(http.StatusBadRequest, "invalid request body")
 	}
-	if err := a.Repo.ReorderBandFolders(bandID, req.FolderIDs); err != nil {
+	if err := a.Repo.ReorderBandFolders(c.Request().Context(), bandID, req.FolderIDs); err != nil {
 		return badRequestOrErr(err, "one or more folders not found")
 	}
 	return c.NoContent(http.StatusNoContent)
@@ -131,7 +131,7 @@ func (a *API) SetBandFolderEntries(c *echo.Context) error {
 			songIDs = append(songIDs, sid)
 		}
 	}
-	if err := a.Repo.SetBandFolderEntries(fid, bandID, songIDs); err != nil {
+	if err := a.Repo.SetBandFolderEntries(c.Request().Context(), fid, bandID, songIDs); err != nil {
 		return badRequestOrErr(err, "folder or songs not found")
 	}
 	return c.NoContent(http.StatusNoContent)
