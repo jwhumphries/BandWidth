@@ -2,7 +2,7 @@ import {useState} from 'react';
 import type {FormEvent} from 'react';
 import {useCreateBandSong} from '../../api/bandsongs';
 
-export default function AddBandSongModal({
+export function AddBandSongModal({
   bandId,
   open,
   onClose,

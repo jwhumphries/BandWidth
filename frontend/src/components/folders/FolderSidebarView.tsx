@@ -4,8 +4,8 @@ import {SortableContext, verticalListSortingStrategy} from '@dnd-kit/sortable';
 import {ListMusic, Plus} from 'lucide-react';
 import {useState} from 'react';
 import type {FormEvent} from 'react';
-import SortableFolderRow from './SortableFolderRow';
-import ConfirmModal from '../songs/ConfirmModal';
+import {SortableFolderRow} from './SortableFolderRow';
+import {ConfirmModal} from '../songs/ConfirmModal';
 import type {Folder} from '../../api/types';
 
 /**
@@ -15,7 +15,7 @@ import type {Folder} from '../../api/types';
  * pass the results in, so both libraries stay identical by construction
  * rather than by two copies being kept in step by hand.
  */
-export default function FolderSidebarView({
+export function FolderSidebarView({
   folders,
   canEdit,
   selectedId,

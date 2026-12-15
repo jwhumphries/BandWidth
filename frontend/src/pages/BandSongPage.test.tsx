@@ -4,7 +4,7 @@ import {format} from 'date-fns';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {Route, Routes} from 'react-router';
 import {renderWithProviders} from '../test/utils';
-import BandSongPage from './BandSongPage';
+import {BandSongPage} from './BandSongPage';
 
 const detail = {
   id: 1,

@@ -1,7 +1,7 @@
 import {Plus} from 'lucide-react';
 import {useEffect, useState} from 'react';
-import SongRow from '../songs/SongRow';
-import AddBandSongModal from './AddBandSongModal';
+import {SongRow} from '../songs/SongRow';
+import {AddBandSongModal} from './AddBandSongModal';
 import {
   useBandSongs,
   useLogBandRehearsalInList,
@@ -16,7 +16,7 @@ interface UndoState {
   title: string;
 }
 
-export default function BandSongList({
+export function BandSongList({
   bandId,
   canEdit,
   folderId = null,

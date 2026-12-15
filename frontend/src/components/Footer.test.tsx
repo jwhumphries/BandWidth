@@ -1,6 +1,6 @@
 import {render, screen} from '@testing-library/react';
 import {describe, expect, it} from 'vitest';
-import Footer from './Footer';
+import {Footer} from './Footer';
 
 describe('Footer', () => {
   it('links to the GitHub profile with the current year', () => {

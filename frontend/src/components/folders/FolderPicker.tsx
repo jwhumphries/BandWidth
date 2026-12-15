@@ -1,6 +1,6 @@
 import {useFolders, useSetFolderEntries} from '../../api/folders';
 
-export default function FolderPicker({songId}: {songId: number}) {
+export function FolderPicker({songId}: {songId: number}) {
   const {data: folders = []} = useFolders();
   const setEntries = useSetFolderEntries();
 

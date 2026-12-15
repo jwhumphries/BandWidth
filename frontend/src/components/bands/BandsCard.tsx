@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {Link} from 'react-router';
-import ConfirmModal from '../songs/ConfirmModal';
+import {ConfirmModal} from '../songs/ConfirmModal';
 import {useMe} from '../../api/auth';
 import {useBands, useRemoveMember} from '../../api/bands';
 import type {BandSummary} from '../../api/types';
@@ -40,7 +40,7 @@ function LeaveButton({band}: {band: BandSummary}) {
   );
 }
 
-export default function BandsCard() {
+export function BandsCard() {
   const {data: me} = useMe();
   const {data: bands = []} = useBands();
 

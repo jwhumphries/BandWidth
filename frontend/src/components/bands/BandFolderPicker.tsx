@@ -1,6 +1,6 @@
 import {useBandFolders, useSetBandFolderEntries} from '../../api/bandfolders';
 
-export default function BandFolderPicker({
+export function BandFolderPicker({
   bandId,
   songId,
   canEdit,

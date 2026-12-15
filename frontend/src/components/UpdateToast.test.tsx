@@ -15,7 +15,7 @@ vi.mock('virtual:pwa-register/react', () => ({
 }));
 
 // Import AFTER the mock is registered.
-import UpdateToast from './UpdateToast';
+import {UpdateToast} from './UpdateToast';
 
 describe('UpdateToast', () => {
   beforeEach(() => {

@@ -2,10 +2,10 @@ import {useState} from 'react';
 import type {FormEvent} from 'react';
 import {Link, useNavigate, useSearchParams} from 'react-router';
 import {useAuthFeatures, useLogin} from '../api/auth';
-import Logo from '../components/Logo';
+import {Logo} from '../components/Logo';
 import {safeRedirect} from '../lib/redirect';
 
-export default function LoginPage() {
+export function LoginPage() {
   const [login, setLogin] = useState('');
   const [password, setPassword] = useState('');
   const [totpCode, setTotpCode] = useState('');

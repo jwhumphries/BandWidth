@@ -1,4 +1,4 @@
-import FolderSidebarView from './FolderSidebarView';
+import {FolderSidebarView} from './FolderSidebarView';
 import {
   useCreateFolder,
   useDeleteFolder,
@@ -8,7 +8,7 @@ import {
 } from '../../api/folders';
 
 /** The personal library's folder rail. */
-export default function FolderSidebar({
+export function FolderSidebar({
   selectedId,
   onSelect,
 }: {

@@ -2,7 +2,7 @@ import {screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {renderWithProviders} from '../../test/utils';
-import AccountSettings from './AccountSettings';
+import {AccountSettings} from './AccountSettings';
 
 const me = {
   id: 1,

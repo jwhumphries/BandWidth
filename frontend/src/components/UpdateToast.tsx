@@ -3,7 +3,7 @@ import {useRegisterSW} from 'virtual:pwa-register/react';
 // UpdateToast surfaces the service-worker "new version ready" event as a
 // small toast. With registerType: 'prompt', needRefresh becomes true when a
 // new SW is waiting; clicking Reload activates it and reloads the page.
-export default function UpdateToast() {
+export function UpdateToast() {
   const {
     needRefresh: [needRefresh],
     updateServiceWorker,

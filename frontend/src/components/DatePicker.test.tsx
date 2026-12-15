@@ -2,7 +2,7 @@ import {format} from 'date-fns';
 import {render, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {describe, expect, it, vi} from 'vitest';
-import DatePicker from './DatePicker';
+import {DatePicker} from './DatePicker';
 
 describe('DatePicker', () => {
   it('shows the placeholder when empty and opens the calendar on click', async () => {

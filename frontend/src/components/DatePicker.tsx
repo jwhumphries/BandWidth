@@ -10,7 +10,7 @@ interface DatePickerProps {
   'aria-label': string;
 }
 
-export default function DatePicker({
+export function DatePicker({
   value,
   onChange,
   placeholder = 'Select date',

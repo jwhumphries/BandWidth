@@ -2,7 +2,7 @@ import {Navigate, Outlet, useLocation} from 'react-router';
 import {useMe} from '../api/auth';
 import {ApiError} from '../api/client';
 
-export default function RequireAuth() {
+export function RequireAuth() {
   const location = useLocation();
   const {isPending, isError, error, refetch} = useMe();
   if (isPending) {

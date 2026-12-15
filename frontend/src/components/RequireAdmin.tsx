@@ -1,7 +1,7 @@
 import {Navigate, Outlet} from 'react-router';
 import {useMe} from '../api/auth';
 
-export default function RequireAdmin() {
+export function RequireAdmin() {
   const {data, isPending} = useMe();
   if (isPending) {
     return (

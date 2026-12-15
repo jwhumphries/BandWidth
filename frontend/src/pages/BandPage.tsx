@@ -1,15 +1,15 @@
 import {ArrowLeft} from 'lucide-react';
 import {Link, useParams} from 'react-router';
-import BandFolderSidebar from '../components/bands/BandFolderSidebar';
-import BandSettings from '../components/bands/BandSettings';
-import BandSongList from '../components/bands/BandSongList';
-import InviteManager from '../components/bands/InviteManager';
-import MemberList from '../components/bands/MemberList';
+import {BandFolderSidebar} from '../components/bands/BandFolderSidebar';
+import {BandSettings} from '../components/bands/BandSettings';
+import {BandSongList} from '../components/bands/BandSongList';
+import {InviteManager} from '../components/bands/InviteManager';
+import {MemberList} from '../components/bands/MemberList';
 import {useBand} from '../api/bands';
 import {useBandFolders} from '../api/bandfolders';
 import {useFolderSelection} from '../lib/folderSelection';
 
-export default function BandPage() {
+export function BandPage() {
   const {id: idParam} = useParams();
   const id = Number(idParam);
   const {data: band, isPending, isError, error, refetch} = useBand(id);

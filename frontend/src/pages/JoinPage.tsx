@@ -2,10 +2,10 @@ import type {ReactNode} from 'react';
 import {Link, useNavigate, useParams} from 'react-router';
 import {useMe} from '../api/auth';
 import {useJoinByLink, useLinkPreview} from '../api/invites';
-import Logo from '../components/Logo';
+import {Logo} from '../components/Logo';
 import {ApiError} from '../api/client';
 
-export default function JoinPage() {
+export function JoinPage() {
   const {token} = useParams();
   const navigate = useNavigate();
   const me = useMe();

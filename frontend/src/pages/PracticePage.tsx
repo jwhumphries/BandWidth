@@ -1,8 +1,8 @@
 import {Metronome, Sparkles} from 'lucide-react';
 import {useEffect, useMemo, useState} from 'react';
-import PracticeRow from '../components/practice/PracticeRow';
-import PracticeSourcePicker from '../components/practice/PracticeSourcePicker';
-import ConfirmModal from '../components/songs/ConfirmModal';
+import {PracticeRow} from '../components/practice/PracticeRow';
+import {PracticeSourcePicker} from '../components/practice/PracticeSourcePicker';
+import {ConfirmModal} from '../components/songs/ConfirmModal';
 import {useBandFolders} from '../api/bandfolders';
 import {useBands} from '../api/bands';
 import {
@@ -45,7 +45,7 @@ function useBandData(parsed: ParsedSource, mode: PracticeMode) {
   return {bandSongs, bandFolders, isLoading};
 }
 
-export default function PracticePage() {
+export function PracticePage() {
   const [state, setState] = useState<PracticeState>(loadPracticeState);
   const [pendingUndo, setPendingUndo] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);

@@ -2,10 +2,10 @@ import {useState} from 'react';
 import type {FormEvent} from 'react';
 import {Link, useNavigate, useSearchParams} from 'react-router';
 import {useSignup} from '../api/auth';
-import Logo from '../components/Logo';
+import {Logo} from '../components/Logo';
 import {safeRedirect} from '../lib/redirect';
 
-export default function SignupPage() {
+export function SignupPage() {
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

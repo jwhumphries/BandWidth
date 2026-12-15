@@ -1,7 +1,7 @@
 import {screen, within} from '@testing-library/react';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {renderWithProviders} from '../../test/utils';
-import BandsCard from './BandsCard';
+import {BandsCard} from './BandsCard';
 
 const me = {
   id: 1,

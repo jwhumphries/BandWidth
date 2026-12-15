@@ -7,7 +7,7 @@ import {
 } from '../../api/bands';
 import type {BandRole} from '../../api/types';
 
-export default function InviteManager({bandId}: {bandId: number}) {
+export function InviteManager({bandId}: {bandId: number}) {
   const {data: invites = []} = useBandInvites(bandId, true);
   const createInvite = useCreateInvite(bandId);
   const revokeInvite = useRevokeInvite(bandId);

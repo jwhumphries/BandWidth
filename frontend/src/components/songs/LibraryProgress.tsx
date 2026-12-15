@@ -9,7 +9,7 @@ const order: Array<{status: SongStatus; label: string}> = [
 
 /** A segmented meter of how the visible songs spread across the four
     statuses — the practice-progress story at a glance. */
-export default function LibraryProgress({songs}: {songs: SongListItem[]}) {
+export function LibraryProgress({songs}: {songs: SongListItem[]}) {
   const total = songs.length;
   if (total === 0) return null;
 

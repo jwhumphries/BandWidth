@@ -3,7 +3,7 @@ import type {FormEvent} from 'react';
 import {useCreateResource, useDeleteResource} from '../../api/songs';
 import type {Resource} from '../../api/types';
 
-export default function ResourceList({
+export function ResourceList({
   songId,
   resources,
 }: {

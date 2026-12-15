@@ -18,7 +18,7 @@ function BandOptgroup({band, enabled}: {band: BandSummary; enabled: boolean}) {
   );
 }
 
-export default function PracticeSourcePicker({
+export function PracticeSourcePicker({
   value,
   onChange,
 }: {

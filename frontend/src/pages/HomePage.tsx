@@ -1,10 +1,10 @@
 import Fuse from 'fuse.js';
 import {Music, Plus, Search} from 'lucide-react';
 import {useEffect, useMemo, useState} from 'react';
-import FolderSidebar from '../components/folders/FolderSidebar';
-import AddSongModal from '../components/songs/AddSongModal';
-import LibraryProgress from '../components/songs/LibraryProgress';
-import SongRow from '../components/songs/SongRow';
+import {FolderSidebar} from '../components/folders/FolderSidebar';
+import {AddSongModal} from '../components/songs/AddSongModal';
+import {LibraryProgress} from '../components/songs/LibraryProgress';
+import {SongRow} from '../components/songs/SongRow';
 import {useFolders} from '../api/folders';
 import {useLogPractice, useSongs, useUndoPractice} from '../api/songs';
 import {useFolderSelection} from '../lib/folderSelection';
@@ -16,7 +16,7 @@ interface UndoState {
   title: string;
 }
 
-export default function HomePage() {
+export function HomePage() {
   const {data: songs = []} = useSongs();
   const {data: folders} = useFolders();
   const logPractice = useLogPractice();

@@ -7,7 +7,7 @@ const labels: Record<SongStatus, string> = {
   nailed: 'Nailed!',
 };
 
-export default function StatusBadge({status}: {status: SongStatus}) {
+export function StatusBadge({status}: {status: SongStatus}) {
   const label = labels[status] ?? labels.not_learned;
   return <span className={`status-chip status-chip-${status}`}>{label}</span>;
 }

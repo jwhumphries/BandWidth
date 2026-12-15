@@ -1,4 +1,4 @@
-import FolderSidebarView from '../folders/FolderSidebarView';
+import {FolderSidebarView} from '../folders/FolderSidebarView';
 import {
   useBandFolders,
   useCreateBandFolder,
@@ -8,7 +8,7 @@ import {
 } from '../../api/bandfolders';
 
 /** The band view's folder rail. Viewers get the list without the controls. */
-export default function BandFolderSidebar({
+export function BandFolderSidebar({
   bandId,
   canEdit,
   selectedId,

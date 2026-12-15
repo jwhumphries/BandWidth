@@ -1,9 +1,9 @@
 import {useState} from 'react';
 import {useMe} from '../../api/auth';
-import DisableTwoFactor from './DisableTwoFactor';
-import EnrollTwoFactor from './EnrollTwoFactor';
+import {DisableTwoFactor} from './DisableTwoFactor';
+import {EnrollTwoFactor} from './EnrollTwoFactor';
 
-export default function TwoFactorSettings() {
+export function TwoFactorSettings() {
   const {data: user} = useMe();
   const [backupCodes, setBackupCodes] = useState<string[] | null>(null);
 

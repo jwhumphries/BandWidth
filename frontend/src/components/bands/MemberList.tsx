@@ -4,7 +4,7 @@ import type {BandDetail, BandRole} from '../../api/types';
 
 const roles: BandRole[] = ['viewer', 'editor', 'admin'];
 
-export default function MemberList({band}: {band: BandDetail}) {
+export function MemberList({band}: {band: BandDetail}) {
   const {data: me} = useMe();
   const setRole = useSetMemberRole(band.id);
   const removeMember = useRemoveMember(band.id);

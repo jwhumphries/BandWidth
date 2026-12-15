@@ -3,7 +3,7 @@ import type {FormEvent} from 'react';
 import {Link} from 'react-router';
 import {useRequestPasswordReset} from '../api/auth';
 
-export default function ForgotPasswordPage() {
+export function ForgotPasswordPage() {
   const request = useRequestPasswordReset();
   const [email, setEmail] = useState('');
 

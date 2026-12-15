@@ -13,7 +13,7 @@ import {Link, NavLink, Outlet} from 'react-router';
 import {useLogout, useMe} from '../api/auth';
 import {useMyInvites} from '../api/invites';
 import {useTheme} from '../lib/theme';
-import Logo from './Logo';
+import {Logo} from './Logo';
 
 function NavItem({
   to,
@@ -50,7 +50,7 @@ function NavItem({
   );
 }
 
-export default function Layout() {
+export function Layout() {
   const logout = useLogout();
   const {data: invites = []} = useMyInvites();
   const {data: me} = useMe();

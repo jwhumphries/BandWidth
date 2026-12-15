@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {Route, Routes} from 'react-router';
 import {renderWithProviders} from '../test/utils';
-import SongPage from './SongPage';
+import {SongPage} from './SongPage';
 
 const detail = {
   id: 1,

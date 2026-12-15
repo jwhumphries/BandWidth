@@ -2,7 +2,7 @@ import {screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {renderWithProviders} from '../../test/utils';
-import BandFolderPicker from './BandFolderPicker';
+import {BandFolderPicker} from './BandFolderPicker';
 
 const folders = [
   {id: 1, name: 'Setlist', position: 1, songIds: [7]},

@@ -3,7 +3,7 @@ import type {FormEvent} from 'react';
 import {Link, useSearchParams} from 'react-router';
 import {useConfirmPasswordReset} from '../api/auth';
 
-export default function ResetPasswordPage() {
+export function ResetPasswordPage() {
   const [params] = useSearchParams();
   const token = params.get('token') ?? '';
   const confirm = useConfirmPasswordReset();

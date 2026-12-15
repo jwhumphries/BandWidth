@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {localToday} from '../lib/dates';
 import {renderWithProviders} from '../test/utils';
-import PracticePage from './PracticePage';
+import {PracticePage} from './PracticePage';
 
 const today = localToday();
 

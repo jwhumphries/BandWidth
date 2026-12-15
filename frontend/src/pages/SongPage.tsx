@@ -2,11 +2,11 @@ import {ArrowLeft, FolderTree, Link2, Repeat, Trash2} from 'lucide-react';
 import {useEffect, useState} from 'react';
 import type {FormEvent} from 'react';
 import {Link, useNavigate, useParams} from 'react-router';
-import DatePicker from '../components/DatePicker';
-import FolderPicker from '../components/folders/FolderPicker';
-import BandSection from '../components/songs/BandSection';
-import ConfirmModal from '../components/songs/ConfirmModal';
-import ResourceList from '../components/songs/ResourceList';
+import {DatePicker} from '../components/DatePicker';
+import {FolderPicker} from '../components/folders/FolderPicker';
+import {BandSection} from '../components/songs/BandSection';
+import {ConfirmModal} from '../components/songs/ConfirmModal';
+import {ResourceList} from '../components/songs/ResourceList';
 import {
   useDeleteSong,
   useLogPractice,
@@ -23,7 +23,7 @@ const statusOptions: Array<{value: SongStatus; label: string}> = [
   {value: 'nailed', label: 'Nailed!'},
 ];
 
-export default function SongPage() {
+export function SongPage() {
   const {id: idParam} = useParams();
   const id = Number(idParam);
   const navigate = useNavigate();

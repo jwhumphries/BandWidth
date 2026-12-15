@@ -2,9 +2,9 @@ import {CircleCheck, Clock, Users} from 'lucide-react';
 import {Link} from 'react-router';
 import {localToday} from '../../lib/dates';
 import type {SongListItem} from '../../api/types';
-import StatusBadge from './StatusBadge';
+import {StatusBadge} from './StatusBadge';
 
-export default function SongRow({
+export function SongRow({
   song,
   linkTo,
   onPracticed,

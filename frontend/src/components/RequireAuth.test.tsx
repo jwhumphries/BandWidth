@@ -2,7 +2,7 @@ import {screen, waitFor} from '@testing-library/react';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {Route, Routes, useLocation} from 'react-router';
 import {renderWithProviders} from '../test/utils';
-import RequireAuth from './RequireAuth';
+import {RequireAuth} from './RequireAuth';
 
 function LocationProbe() {
   const loc = useLocation();

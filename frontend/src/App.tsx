@@ -1,24 +1,24 @@
 import {Route, Routes} from 'react-router';
-import Layout from './components/Layout';
-import Footer from './components/Footer';
-import UpdateToast from './components/UpdateToast';
-import RequireAdmin from './components/RequireAdmin';
-import RequireAuth from './components/RequireAuth';
-import AdminPage from './pages/AdminPage';
-import BandPage from './pages/BandPage';
-import BandSongPage from './pages/BandSongPage';
-import BandsPage from './pages/BandsPage';
-import ForgotPasswordPage from './pages/ForgotPasswordPage';
-import HomePage from './pages/HomePage';
-import JoinPage from './pages/JoinPage';
-import LoginPage from './pages/LoginPage';
-import PracticePage from './pages/PracticePage';
-import ProfilePage from './pages/ProfilePage';
-import ResetPasswordPage from './pages/ResetPasswordPage';
-import SignupPage from './pages/SignupPage';
-import SongPage from './pages/SongPage';
+import {Layout} from './components/Layout';
+import {Footer} from './components/Footer';
+import {UpdateToast} from './components/UpdateToast';
+import {RequireAdmin} from './components/RequireAdmin';
+import {RequireAuth} from './components/RequireAuth';
+import {AdminPage} from './pages/AdminPage';
+import {BandPage} from './pages/BandPage';
+import {BandSongPage} from './pages/BandSongPage';
+import {BandsPage} from './pages/BandsPage';
+import {ForgotPasswordPage} from './pages/ForgotPasswordPage';
+import {HomePage} from './pages/HomePage';
+import {JoinPage} from './pages/JoinPage';
+import {LoginPage} from './pages/LoginPage';
+import {PracticePage} from './pages/PracticePage';
+import {ProfilePage} from './pages/ProfilePage';
+import {ResetPasswordPage} from './pages/ResetPasswordPage';
+import {SignupPage} from './pages/SignupPage';
+import {SongPage} from './pages/SongPage';
 
-export default function App() {
+export function App() {
   return (
     <div className="flex min-h-screen flex-col">
       <UpdateToast />

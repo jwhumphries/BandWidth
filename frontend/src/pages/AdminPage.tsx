@@ -1,7 +1,7 @@
 import {Mail, Plus, Shield, Trash2, Users} from 'lucide-react';
 import {useState} from 'react';
 import type {FormEvent} from 'react';
-import ConfirmModal from '../components/songs/ConfirmModal';
+import {ConfirmModal} from '../components/songs/ConfirmModal';
 import {
   useAccessPolicy,
   useAddAllowedEmail,
@@ -15,7 +15,7 @@ import {
 
 type Tab = 'users' | 'bands' | 'access';
 
-export default function AdminPage() {
+export function AdminPage() {
   const [tab, setTab] = useState<Tab>('users');
 
   return (

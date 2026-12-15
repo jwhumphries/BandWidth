@@ -1,4 +1,4 @@
-export default function ConfirmModal({
+export function ConfirmModal({
   open,
   title,
   message,

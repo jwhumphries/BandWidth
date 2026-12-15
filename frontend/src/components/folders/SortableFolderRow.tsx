@@ -5,7 +5,7 @@ import {useState, useRef} from 'react';
 import type {FormEvent} from 'react';
 import type {Folder} from '../../api/types';
 
-export default function SortableFolderRow({
+export function SortableFolderRow({
   folder,
   canEdit = true,
   selected,

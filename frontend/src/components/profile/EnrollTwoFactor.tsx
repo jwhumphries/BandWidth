@@ -3,7 +3,7 @@ import type {FormEvent} from 'react';
 import QRCode from 'qrcode';
 import {useTwoFactorSetup, useTwoFactorVerify} from '../../api/auth';
 
-export default function EnrollTwoFactor({
+export function EnrollTwoFactor({
   onEnrolled,
 }: {
   onEnrolled: (codes: string[]) => void;

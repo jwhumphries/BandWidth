@@ -2,9 +2,9 @@ import {FolderTree, Link2, Repeat} from 'lucide-react';
 import {useEffect, useState} from 'react';
 import type {FormEvent} from 'react';
 import {Link, useNavigate, useParams} from 'react-router';
-import BandFolderPicker from '../components/bands/BandFolderPicker';
-import DatePicker from '../components/DatePicker';
-import ConfirmModal from '../components/songs/ConfirmModal';
+import {BandFolderPicker} from '../components/bands/BandFolderPicker';
+import {DatePicker} from '../components/DatePicker';
+import {ConfirmModal} from '../components/songs/ConfirmModal';
 import {useBand} from '../api/bands';
 import {
   useBandSong,
@@ -24,7 +24,7 @@ const statusOptions: Array<{value: SongStatus; label: string}> = [
   {value: 'nailed', label: 'Nailed!'},
 ];
 
-export default function BandSongPage() {
+export function BandSongPage() {
   const {id: idParam, songId: songParam} = useParams();
   const bandId = Number(idParam);
   const songId = Number(songParam);

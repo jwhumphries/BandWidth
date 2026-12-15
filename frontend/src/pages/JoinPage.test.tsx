@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {Route, Routes} from 'react-router';
 import {renderWithProviders} from '../test/utils';
-import JoinPage from './JoinPage';
+import {JoinPage} from './JoinPage';
 
 function json(status: number, body: unknown) {
   return new Response(JSON.stringify(body), {status});

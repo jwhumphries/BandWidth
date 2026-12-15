@@ -9,7 +9,7 @@ import {
   useMyInvites,
 } from '../api/invites';
 
-export default function BandsPage() {
+export function BandsPage() {
   const {data: bands = []} = useBands();
   const {data: invites = []} = useMyInvites();
   const createBand = useCreateBand();
