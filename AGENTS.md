@@ -26,8 +26,10 @@ dependency management (`go get`, `bun add`).
 
 ## Architecture
 
-- `cmd/bandwidth/` — Cobra entry point, Viper config (`BANDWIDTH_*` env
-  vars), Echo server wiring, graceful shutdown
+- `cmd/bandwidth/` — Cobra entry point, Echo server wiring, graceful shutdown
+- `internal/config/` — the one place that reads Viper and the environment;
+  loads `BANDWIDTH_*` env vars (and an optional `bandwidth.yaml` or
+  `--config` file) into a validated `Config`
 - `internal/handlers/` — HTTP handlers (healthz, SPA fallback, auth,
   account, 2FA, password reset, songs, practice, resources, folders, bands, members, invites, band songs, band rehearsals/resources, band folders) sharing one `API` dependency struct; band folder handlers live in `internal/handlers/bandfolders.go`
 - `internal/static/` — `go:embed` of the frontend build; locally only a
@@ -70,8 +72,8 @@ dependency management (`go get`, `bun add`).
 
 ## Configuration
 
-All config is `BANDWIDTH_*` env vars via Viper (defaults in
-`cmd/bandwidth/main.go`): `PORT` (:8080), `LOG_LEVEL` (info), `DB_PATH`
+All config is `BANDWIDTH_*` env vars via Viper (defaults and validation in
+`internal/config/config.go`): `PORT` (:8080), `LOG_LEVEL` (info), `DB_PATH`
 (data/bandwidth.db), `SECURE_COOKIES` (false; set true behind TLS),
 `BASE_URL` (http://localhost:3000; used in password-reset links),
 `SMTP_HOST`, `SMTP_PORT` (587), `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`.

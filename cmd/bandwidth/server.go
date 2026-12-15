@@ -14,8 +14,8 @@ import (
 
 	"github.com/labstack/echo/v5"
 	"github.com/labstack/echo/v5/middleware"
-	"github.com/spf13/viper"
 
+	"github.com/jwhumphries/bandwidth/internal/config"
 	"github.com/jwhumphries/bandwidth/internal/handlers"
 	"github.com/jwhumphries/bandwidth/internal/mail"
 	appmw "github.com/jwhumphries/bandwidth/internal/middleware"
@@ -24,10 +24,10 @@ import (
 	"github.com/jwhumphries/bandwidth/version"
 )
 
-func runServer() error {
-	logger := newLogger(viper.GetString("log_level"))
+func runServer(ctx context.Context, cfg config.Config) error {
+	logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: cfg.Level()}))
 
-	repo, err := repository.Open(viper.GetString("db_path"))
+	repo, err := repository.Open(cfg.DBPath)
 	if err != nil {
 		return err
 	}
@@ -37,11 +37,11 @@ func runServer() error {
 		}
 	}()
 	mailer := mail.New(mail.Config{
-		Host: viper.GetString("smtp_host"),
-		Port: viper.GetInt("smtp_port"),
-		User: viper.GetString("smtp_user"),
-		Pass: viper.GetString("smtp_pass"),
-		From: viper.GetString("smtp_from"),
+		Host: cfg.SMTPHost,
+		Port: cfg.SMTPPort,
+		User: cfg.SMTPUser,
+		Pass: cfg.SMTPPass,
+		From: cfg.SMTPFrom,
 	})
 	if mailer.Enabled() {
 		logger.Info("smtp configured, password reset enabled")
@@ -50,9 +50,9 @@ func runServer() error {
 		Repo:          repo,
 		Mailer:        mailer,
 		Logger:        logger,
-		BaseURL:       viper.GetString("base_url"),
-		SecureCookies: viper.GetBool("secure_cookies"),
-		AdminEmails:   parseAdminEmails(viper.GetString("admin_emails")),
+		BaseURL:       cfg.BaseURL,
+		SecureCookies: cfg.SecureCookies,
+		AdminEmails:   cfg.AdminEmailSet(),
 	}
 
 	e, err := newEcho(logger, api)
@@ -60,12 +60,12 @@ func runServer() error {
 		return err
 	}
 	srv := &http.Server{
-		Addr:              viper.GetString("port"),
+		Addr:              cfg.Addr,
 		Handler:           e,
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	ctx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
 	// Expired sessions, reset tokens, and dead invites accumulate otherwise;
@@ -252,32 +252,11 @@ func newEcho(logger *slog.Logger, api *handlers.API) (*echo.Echo, error) {
 	return e, nil
 }
 
-func newLogger(level string) *slog.Logger {
-	var l slog.Level
-	if err := l.UnmarshalText([]byte(level)); err != nil {
-		l = slog.LevelInfo
-	}
-	return slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: l}))
-}
-
 // sensitivePathPrefixes carries a raw secret (an invite token) in the URL
 // itself. Declared next to the routes that register them (see
 // PreviewInviteLink's registration and App.tsx's /join/:token route) so a
 // new token-bearing route is harder to add without also marking it here.
 var sensitivePathPrefixes = []string{"/api/invites/link/", "/join/"}
-
-// parseAdminEmails splits a comma-separated BANDWIDTH_ADMIN_EMAILS value into
-// a lowercase, trimmed lookup set.
-func parseAdminEmails(raw string) map[string]bool {
-	emails := map[string]bool{}
-	for _, e := range strings.Split(raw, ",") {
-		e = strings.ToLower(strings.TrimSpace(e))
-		if e != "" {
-			emails[e] = true
-		}
-	}
-	return emails
-}
 
 // redactPath hides secrets that travel in URL paths (invite tokens are
 // stored only as hashes; logging the raw path would defeat that).
