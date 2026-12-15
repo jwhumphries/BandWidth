@@ -18,6 +18,8 @@ import {localToday} from '../lib/dates';
 import type {SongStatus} from '../api/types';
 
 interface SongDraft {
+  // Route params change without remounting, so a draft belongs to one song.
+  key: string;
   title: string;
   artist: string;
   notes: string;
@@ -67,11 +69,16 @@ export function BandSongPage() {
     );
   }
 
-  const form = draft ?? {
-    title: song.title,
-    artist: song.artist,
-    notes: song.notes,
-  };
+  const draftKey = `${bandId}:${songId}`;
+  const form: SongDraft =
+    draft?.key === draftKey
+      ? draft
+      : {
+          key: draftKey,
+          title: song.title,
+          artist: song.artist,
+          notes: song.notes,
+        };
   const {title, artist, notes} = form;
   const canEdit = band ? band.myRole !== 'viewer' : false;
 

@@ -1,7 +1,7 @@
 import {screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
-import {Route, Routes} from 'react-router';
+import {Link, Route, Routes} from 'react-router';
 import {renderWithProviders} from '../test/utils';
 import {SongPage} from './SongPage';
 
@@ -174,5 +174,54 @@ describe('SongPage band song', () => {
       expect(body).not.toHaveProperty('title');
       expect(body).not.toHaveProperty('artist');
     });
+  });
+});
+
+describe('SongPage route change', () => {
+  beforeEach(() => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation((input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.includes('/api/folders')) {
+          return Promise.resolve(jsonResponse(200, []));
+        }
+        if (url.endsWith('/api/songs/2')) {
+          return Promise.resolve(
+            jsonResponse(200, {
+              ...detail,
+              id: 2,
+              title: 'Champagne Supernova',
+              notes: 'open tuning',
+            }),
+          );
+        }
+        return Promise.resolve(jsonResponse(200, detail));
+      }),
+    );
+  });
+
+  it('drops an unsaved draft when the route moves to another song', async () => {
+    renderWithProviders(
+      <>
+        <Link to="/songs/2">Next song</Link>
+        <Routes>
+          <Route path="/songs/:id" element={<SongPage />} />
+        </Routes>
+      </>,
+      {route: '/songs/1'},
+    );
+    const title = await screen.findByDisplayValue('Wonderwall');
+    await userEvent.clear(title);
+    await userEvent.type(title, 'Unsaved');
+    expect(screen.getByDisplayValue('Unsaved')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('link', {name: 'Next song'}));
+
+    expect(
+      await screen.findByDisplayValue('Champagne Supernova'),
+    ).toBeInTheDocument();
+    expect(screen.getByDisplayValue('open tuning')).toBeInTheDocument();
+    expect(screen.queryByDisplayValue('Unsaved')).not.toBeInTheDocument();
   });
 });

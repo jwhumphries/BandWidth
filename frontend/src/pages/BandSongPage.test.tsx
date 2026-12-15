@@ -2,7 +2,7 @@ import {screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {format} from 'date-fns';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
-import {Route, Routes} from 'react-router';
+import {Link, Route, Routes} from 'react-router';
 import {renderWithProviders} from '../test/utils';
 import {BandSongPage} from './BandSongPage';
 
@@ -161,5 +161,65 @@ describe('BandSongPage', () => {
         ),
       ).toBe(true);
     });
+  });
+});
+
+describe('BandSongPage route change', () => {
+  beforeEach(() => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation((input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.includes('/folders')) {
+          return Promise.resolve(jsonResponse(200, []));
+        }
+        if (url.includes('/songs/2')) {
+          return Promise.resolve(
+            jsonResponse(200, {
+              ...detail,
+              id: 2,
+              title: 'Champagne Supernova',
+              notes: 'open tuning',
+            }),
+          );
+        }
+        if (url.includes('/songs/1')) {
+          return Promise.resolve(jsonResponse(200, detail));
+        }
+        return Promise.resolve(
+          jsonResponse(200, {
+            id: 3,
+            name: 'The Quietones',
+            creatorId: 1,
+            myRole: 'editor',
+            members: [],
+          }),
+        );
+      }),
+    );
+  });
+
+  it('drops an unsaved draft when the route moves to another song', async () => {
+    renderWithProviders(
+      <>
+        <Link to="/bands/3/songs/2">Next song</Link>
+        <Routes>
+          <Route path="/bands/:id/songs/:songId" element={<BandSongPage />} />
+        </Routes>
+      </>,
+      {route: '/bands/3/songs/1'},
+    );
+    const title = await screen.findByDisplayValue('Wonderwall');
+    await userEvent.clear(title);
+    await userEvent.type(title, 'Unsaved');
+    expect(screen.getByDisplayValue('Unsaved')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('link', {name: 'Next song'}));
+
+    expect(
+      await screen.findByDisplayValue('Champagne Supernova'),
+    ).toBeInTheDocument();
+    expect(screen.getByDisplayValue('open tuning')).toBeInTheDocument();
+    expect(screen.queryByDisplayValue('Unsaved')).not.toBeInTheDocument();
   });
 });
