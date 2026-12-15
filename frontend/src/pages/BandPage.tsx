@@ -29,7 +29,7 @@ export function BandPage() {
       <div className="flex flex-col items-center gap-4 py-12">
         <p>{error?.message ?? 'Could not load this band.'}</p>
         <div className="flex gap-2">
-          <button className="btn" onClick={() => void refetch()}>
+          <button type="button" className="btn" onClick={() => void refetch()}>
             Retry
           </button>
           <Link className="btn btn-ghost" to="/bands">

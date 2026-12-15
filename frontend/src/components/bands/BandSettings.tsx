@@ -36,7 +36,7 @@ export function BandSettings({band}: {band: BandDetail}) {
             value={name}
             onChange={e => setName(e.target.value)}
           />
-          <button className="btn" disabled={renameBand.isPending}>
+          <button type="submit" className="btn" disabled={renameBand.isPending}>
             Rename
           </button>
         </form>
@@ -47,7 +47,7 @@ export function BandSettings({band}: {band: BandDetail}) {
         )}
         {isCreator && (
           <div className="card-actions">
-            <button
+            <button type="button"
               className="btn btn-error btn-outline"
               onClick={() => setConfirming(true)}
             >

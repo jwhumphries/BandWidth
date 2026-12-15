@@ -17,7 +17,7 @@ export function UpdateToast() {
     <div className="toast toast-end z-50">
       <div className="alert alert-info">
         <span>New version available.</span>
-        <button
+        <button type="button"
           className="btn btn-sm"
           onClick={() => void updateServiceWorker(true)}
         >

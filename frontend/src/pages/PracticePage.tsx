@@ -215,7 +215,7 @@ export function PracticePage() {
           </select>
         </label>
 
-        <button
+        <button type="button"
           className="btn btn-primary gap-1.5"
           onClick={generate}
           disabled={controlBand.isLoading}

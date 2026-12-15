@@ -44,7 +44,7 @@ export function JoinPage() {
     return card(
       <div className="flex flex-col gap-4">
         <p className="text-base-content/70">Could not load this invite.</p>
-        <button
+        <button type="button"
           className="btn btn-primary"
           onClick={() => void preview.refetch()}
         >
@@ -61,7 +61,7 @@ export function JoinPage() {
     return card(
       <div className="flex flex-col gap-4">
         <p className="text-base-content/70">Could not reach the server.</p>
-        <button className="btn btn-primary" onClick={() => void me.refetch()}>
+        <button type="button" className="btn btn-primary" onClick={() => void me.refetch()}>
           Retry
         </button>
       </div>,
@@ -84,7 +84,7 @@ export function JoinPage() {
         </div>
       )}
       {isLoggedIn ? (
-        <button
+        <button type="button"
           className="btn btn-primary"
           disabled={join.isPending}
           onClick={() =>

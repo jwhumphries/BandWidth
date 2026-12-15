@@ -163,7 +163,7 @@ export function BandSongPage() {
               </div>
             )}
             <div className="card-actions justify-end">
-              <button
+              <button type="submit"
                 className="btn btn-primary"
                 disabled={updateSong.isPending}
               >
@@ -197,7 +197,7 @@ export function BandSongPage() {
           </p>
           {canEdit && (
             <div className="flex flex-wrap items-center gap-2">
-              <button
+              <button type="button"
                 className="btn btn-outline"
                 onClick={() => logRehearsal.mutate({date: localToday()})}
               >
@@ -208,7 +208,7 @@ export function BandSongPage() {
                 onChange={setBackfill}
                 aria-label="Backfill date"
               />
-              <button
+              <button type="button"
                 className="btn btn-ghost"
                 disabled={!backfill}
                 onClick={() =>
@@ -248,7 +248,7 @@ export function BandSongPage() {
                   {r.label || r.url}
                 </a>
                 {canEdit && (
-                  <button
+                  <button type="button"
                     className="btn btn-ghost btn-xs"
                     aria-label={`Remove ${r.label || r.url}`}
                     onClick={() => deleteResource.mutate(r.id)}
@@ -276,7 +276,7 @@ export function BandSongPage() {
                 value={resLabel}
                 onChange={e => setResLabel(e.target.value)}
               />
-              <button
+              <button type="submit"
                 className="btn btn-sm"
                 disabled={createResource.isPending}
               >
@@ -302,7 +302,7 @@ export function BandSongPage() {
           <div className="card-body">
             <h2 className="card-title">Danger zone</h2>
             <div className="card-actions">
-              <button
+              <button type="button"
                 className="btn btn-error btn-outline"
                 onClick={() => setConfirming(true)}
               >

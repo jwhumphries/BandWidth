@@ -59,11 +59,11 @@ export function InviteManager({bandId}: {bandId: number}) {
             <option value="editor">editor</option>
             <option value="admin">admin</option>
           </select>
-          <button className="btn btn-sm" disabled={createInvite.isPending}>
+          <button type="submit" className="btn btn-sm" disabled={createInvite.isPending}>
             Invite
           </button>
         </form>
-        <button
+        <button type="button"
           className="btn btn-outline btn-sm"
           onClick={createLink}
           disabled={createInvite.isPending}
@@ -73,7 +73,7 @@ export function InviteManager({bandId}: {bandId: number}) {
         {linkURL && (
           <div className="bg-base-200 rounded-box flex items-center gap-2 p-3">
             <code className="min-w-0 flex-1 truncate text-sm">{linkURL}</code>
-            <button
+            <button type="button"
               className="btn btn-ghost btn-xs"
               onClick={() => {
                 void navigator.clipboard?.writeText(linkURL);
@@ -97,7 +97,7 @@ export function InviteManager({bandId}: {bandId: number}) {
                   {' · '}
                   {invite.role}
                 </span>
-                <button
+                <button type="button"
                   className="btn btn-ghost btn-xs"
                   onClick={() => revokeInvite.mutate(invite.id)}
                 >

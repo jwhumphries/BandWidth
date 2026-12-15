@@ -38,13 +38,13 @@ export function BandsPage() {
                     {invite.bandName}{' '}
                     <span className="badge badge-ghost">{invite.role}</span>
                   </span>
-                  <button
+                  <button type="button"
                     className="btn btn-primary btn-sm"
                     onClick={() => acceptInvite.mutate(invite.id)}
                   >
                     Accept
                   </button>
-                  <button
+                  <button type="button"
                     className="btn btn-ghost btn-sm"
                     onClick={() => declineInvite.mutate(invite.id)}
                   >
@@ -102,7 +102,7 @@ export function BandsPage() {
           value={name}
           onChange={e => setName(e.target.value)}
         />
-        <button
+        <button type="submit"
           className="btn btn-primary gap-1.5"
           disabled={createBand.isPending}
         >

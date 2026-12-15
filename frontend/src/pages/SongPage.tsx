@@ -59,7 +59,7 @@ export function SongPage() {
       <div className="flex flex-col items-center gap-4 py-12">
         <p>{error?.message ?? 'Could not load this song.'}</p>
         <div className="flex gap-2">
-          <button className="btn" onClick={() => void refetch()}>
+          <button type="button" className="btn" onClick={() => void refetch()}>
             Retry
           </button>
           <Link className="btn btn-ghost" to="/">
@@ -157,7 +157,7 @@ export function SongPage() {
             </div>
           )}
           <div className="card-actions justify-end">
-            <button className="btn btn-primary" disabled={updateSong.isPending}>
+            <button type="submit" className="btn btn-primary" disabled={updateSong.isPending}>
               Save
             </button>
           </div>
@@ -177,7 +177,7 @@ export function SongPage() {
             {song.lastPracticedAt && <> · last on {song.lastPracticedAt}</>}
           </p>
           <div className="flex flex-wrap items-center gap-2">
-            <button
+            <button type="button"
               className="btn btn-outline"
               onClick={() => logPractice.mutate({id, date: localToday()})}
             >
@@ -188,7 +188,7 @@ export function SongPage() {
               onChange={setBackfill}
               aria-label="Backfill date"
             />
-            <button
+            <button type="button"
               className="btn btn-ghost"
               disabled={!backfill}
               onClick={() =>
@@ -236,7 +236,7 @@ export function SongPage() {
               Danger zone
             </h2>
             <div className="card-actions">
-              <button
+              <button type="button"
                 className="btn btn-error btn-outline gap-1.5"
                 onClick={() => setConfirming(true)}
               >

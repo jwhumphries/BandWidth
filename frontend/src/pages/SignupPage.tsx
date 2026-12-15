@@ -78,7 +78,7 @@ export function SignupPage() {
                 {signup.error.message}
               </div>
             )}
-            <button
+            <button type="submit"
               className="btn btn-primary mt-4"
               disabled={signup.isPending}
             >

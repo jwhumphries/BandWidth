@@ -19,10 +19,10 @@ export function ConfirmModal({
         <h3 className="text-lg font-bold">{title}</h3>
         <p className="py-2">{message}</p>
         <div className="modal-action">
-          <button className="btn" onClick={onCancel}>
+          <button type="button" className="btn" onClick={onCancel}>
             Cancel
           </button>
-          <button className="btn btn-error" onClick={onConfirm}>
+          <button type="button" className="btn btn-error" onClick={onConfirm}>
             {confirmLabel}
           </button>
         </div>

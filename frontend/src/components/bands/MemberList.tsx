@@ -50,7 +50,7 @@ export function MemberList({band}: {band: BandDetail}) {
                   <span className="badge badge-ghost">{member.role}</span>
                 )}
                 {((isAdmin && !isCreator) || (isSelf && !isCreator)) && (
-                  <button
+                  <button type="button"
                     className="btn btn-ghost btn-xs"
                     aria-label={
                       isSelf ? 'Leave band' : `Remove ${member.username}`

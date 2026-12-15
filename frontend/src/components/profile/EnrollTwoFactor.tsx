@@ -64,7 +64,7 @@ export function EnrollTwoFactor({
               </div>
             )}
             <div className="card-actions justify-end mt-4">
-              <button className="btn btn-primary" disabled={verify.isPending}>
+              <button type="submit" className="btn btn-primary" disabled={verify.isPending}>
                 Confirm
               </button>
             </div>
@@ -78,7 +78,7 @@ export function EnrollTwoFactor({
               </div>
             )}
             <div className="card-actions justify-end">
-              <button
+              <button type="button"
                 className="btn btn-primary"
                 onClick={() => setup.mutate()}
                 disabled={setup.isPending}

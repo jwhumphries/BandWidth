@@ -51,7 +51,7 @@ export function SortableFolderRow({
       }`}
     >
       {canEdit && (
-        <button
+        <button type="button"
           className="text-base-content/30 hover:text-base-content/70 cursor-grab touch-none px-0.5"
           aria-label={`Reorder ${folder.name}`}
           {...attributes}
@@ -71,7 +71,7 @@ export function SortableFolderRow({
           />
         </form>
       ) : (
-        <button
+        <button type="button"
           className={`min-w-0 flex-1 truncate text-left text-sm font-medium ${
             selected ? '' : 'text-base-content/75'
           }`}
@@ -82,7 +82,7 @@ export function SortableFolderRow({
       )}
       {canEdit && (
         <>
-          <button
+          <button type="button"
             className="btn btn-ghost btn-xs btn-square opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
             aria-label={`Rename ${folder.name}`}
             onClick={() => {
@@ -93,7 +93,7 @@ export function SortableFolderRow({
           >
             <Pencil className="size-3.5" />
           </button>
-          <button
+          <button type="button"
             className="btn btn-ghost btn-xs btn-square hover:text-error opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
             aria-label={`Delete ${folder.name}`}
             onClick={onDelete}

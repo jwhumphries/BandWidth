@@ -33,7 +33,7 @@ export function DisableTwoFactor() {
           </div>
         )}
         <div className="card-actions justify-end">
-          <button className="btn btn-warning" disabled={disable.isPending}>
+          <button type="submit" className="btn btn-warning" disabled={disable.isPending}>
             Disable 2FA
           </button>
         </div>
