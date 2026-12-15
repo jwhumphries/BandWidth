@@ -19,6 +19,7 @@ env:
   BANDWIDTH_DB_PATH: /data/bandwidth.db
   BANDWIDTH_LOG_LEVEL: info
   BANDWIDTH_SECURE_COOKIES: "true"
+  # Required in production: password-reset and invite links are built from it.
   # BANDWIDTH_BASE_URL: https://bandwidth.example.com
 
 # Name of a Secret whose keys all become environment variables (envFrom).
