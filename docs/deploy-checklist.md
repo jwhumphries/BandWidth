@@ -1,8 +1,9 @@
-# Deploy checklist — first push to fly.io
+# Deploy checklist — first deploy to fly.io
 
-The deploy pipeline is already built (`fly.toml`, `.github/workflows/publish.yml`,
-the Dagger `Publish` function) and the GHCR image is public. What's left is the
-one-time external setup.
+The deploy pipeline is already built (`fly.toml` and `.github/workflows/release.yml`,
+which calls app-base's reusable release workflow with `fly: true`) and the GHCR
+image is public. What's left is the one-time external setup. General reference:
+app-base `docs/deploy-fly.md`.
 
 Public hostname: **https://bandwidth.jwhlabs.dev** (set in `fly.toml [env]` as
 `BANDWIDTH_BASE_URL`).
@@ -36,11 +37,11 @@ fly secrets set BANDWIDTH_SMTP_HOST=... BANDWIDTH_SMTP_PORT=587 \
 
 ## 4. Add the deploy token as a GitHub secret
 
-The `deploy-to-fly` job needs `FLY_API_TOKEN` (currently unset):
+The release workflow's fly job needs `FLY_API_TOKEN` and fails without it:
 
 ```bash
-fly tokens create deploy
-gh secret set FLY_API_TOKEN -R jwhumphries/BandWidth   # paste the token
+fly tokens create deploy --app bandwidth --expiry 8760h | \
+  gh secret set FLY_API_TOKEN -R jwhumphries/BandWidth
 ```
 
 ## 5. Custom domain — bandwidth.jwhlabs.dev (Cloudflare, A/AAAA)
@@ -78,15 +79,19 @@ so do this after step 2 (and ideally after the first deploy in step 6).
 
 ## 6. Deploy
 
-Deploys fire on push to `main` only. Current work lives on `dev`, so:
+Deploys run on `v*` tags only. Merge `dev` into `main` through a PR, then
+from an up-to-date `main`:
 
 ```bash
-git checkout main && git merge dev && git push
+git checkout main && git pull
+task release:tag TAG=v0.1.0
 ```
 
-That runs `publish.yml`: Dagger builds + pushes the image to GHCR, then
-`flyctl deploy --remote-only` rolls it out. Manual alternative:
-`fly deploy --remote-only`.
+That runs `release.yml`: it verifies the attestation (or runs the checks),
+publishes the image and Helm chart to GHCR, and deploys the image by digest
+with `flyctl deploy --image ghcr.io/jwhumphries/bandwidth@sha256:…`. The run
+summary lists the digest. To redeploy or roll back to a published digest:
+`task deploy:fly DIGEST=sha256:<digest>`.
 
 After the first deploy, verify:
 
