@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react';
 import type {FormEvent} from 'react';
-import {useMe, useUpdateMe} from '../../hooks/auth';
+import {useMe, useUpdateMe} from '../../api/auth';
 
 export default function AccountSettings() {
   const {data: user} = useMe();

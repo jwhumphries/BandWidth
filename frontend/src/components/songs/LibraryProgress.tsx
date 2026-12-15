@@ -1,4 +1,4 @@
-import type {SongListItem, SongStatus} from '../../lib/types';
+import type {SongListItem, SongStatus} from '../../api/types';
 
 const order: Array<{status: SongStatus; label: string}> = [
   {status: 'not_learned', label: 'Not learned'},

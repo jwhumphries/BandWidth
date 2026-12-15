@@ -6,7 +6,7 @@ import {useState} from 'react';
 import type {FormEvent} from 'react';
 import SortableFolderRow from './SortableFolderRow';
 import ConfirmModal from '../songs/ConfirmModal';
-import type {Folder} from '../../lib/types';
+import type {Folder} from '../../api/types';
 
 /**
  * The folder rail shared by the personal library and the band view.

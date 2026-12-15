@@ -1,5 +1,5 @@
 import {beforeEach, describe, expect, it} from 'vitest';
-import type {Folder, SongListItem} from './types';
+import type {Folder, SongListItem} from '../api/types';
 import {
   effectiveMode,
   isBandScoped,

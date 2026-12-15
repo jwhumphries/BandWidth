@@ -3,7 +3,7 @@ import {CSS} from '@dnd-kit/utilities';
 import {GripVertical, Pencil, X} from 'lucide-react';
 import {useState, useRef} from 'react';
 import type {FormEvent} from 'react';
-import type {Folder} from '../../lib/types';
+import type {Folder} from '../../api/types';
 
 export default function SortableFolderRow({
   folder,

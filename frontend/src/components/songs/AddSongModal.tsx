@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import type {FormEvent} from 'react';
-import {useCreateSong} from '../../hooks/songs';
+import {useCreateSong} from '../../api/songs';
 
 export default function AddSongModal({
   open,

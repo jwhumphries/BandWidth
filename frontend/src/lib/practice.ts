@@ -1,4 +1,4 @@
-import type {Folder, SongListItem} from './types';
+import type {Folder, SongListItem} from '../api/types';
 
 export type PracticeMode = 'personal' | 'band';
 

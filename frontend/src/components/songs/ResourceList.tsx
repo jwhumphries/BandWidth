@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import type {FormEvent} from 'react';
-import {useCreateResource, useDeleteResource} from '../../hooks/songs';
-import type {Resource} from '../../lib/types';
+import {useCreateResource, useDeleteResource} from '../../api/songs';
+import type {Resource} from '../../api/types';
 
 export default function ResourceList({
   songId,

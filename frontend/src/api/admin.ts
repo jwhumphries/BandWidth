@@ -1,6 +1,6 @@
 import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
-import {api, ApiError} from '../lib/api';
-import type {AccessPolicy, AdminBand, AdminUser} from '../lib/types';
+import {api, ApiError} from './client';
+import type {AccessPolicy, AdminBand, AdminUser} from './types';
 
 export function useAdminUsers() {
   return useQuery<AdminUser[], ApiError>({

@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {useMe} from '../../hooks/auth';
+import {useMe} from '../../api/auth';
 import DisableTwoFactor from './DisableTwoFactor';
 import EnrollTwoFactor from './EnrollTwoFactor';
 

@@ -1,12 +1,12 @@
 import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
 import {useNavigate} from 'react-router';
-import {api, ApiError} from '../lib/api';
+import {api, ApiError} from './client';
 import type {
   AuthFeatures,
   TwoFactorSetupResponse,
   TwoFactorVerifyResponse,
   User,
-} from '../lib/types';
+} from './types';
 
 export function useMe() {
   return useQuery<User, ApiError>({

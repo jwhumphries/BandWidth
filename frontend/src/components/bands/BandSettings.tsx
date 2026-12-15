@@ -2,9 +2,9 @@ import {useEffect, useState} from 'react';
 import type {FormEvent} from 'react';
 import {useNavigate} from 'react-router';
 import ConfirmModal from '../songs/ConfirmModal';
-import {useDeleteBand, useRenameBand} from '../../hooks/bands';
-import {useMe} from '../../hooks/auth';
-import type {BandDetail} from '../../lib/types';
+import {useDeleteBand, useRenameBand} from '../../api/bands';
+import {useMe} from '../../api/auth';
+import type {BandDetail} from '../../api/types';
 
 export default function BandSettings({band}: {band: BandDetail}) {
   const {data: me} = useMe();

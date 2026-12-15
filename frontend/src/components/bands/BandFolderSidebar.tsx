@@ -5,7 +5,7 @@ import {
   useDeleteBandFolder,
   useRenameBandFolder,
   useReorderBandFolders,
-} from '../../hooks/bandfolders';
+} from '../../api/bandfolders';
 
 /** The band view's folder rail. Viewers get the list without the controls. */
 export default function BandFolderSidebar({

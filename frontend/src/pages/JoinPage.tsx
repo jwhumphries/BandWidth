@@ -1,9 +1,9 @@
 import type {ReactNode} from 'react';
 import {Link, useNavigate, useParams} from 'react-router';
-import {useMe} from '../hooks/auth';
-import {useJoinByLink, useLinkPreview} from '../hooks/invites';
+import {useMe} from '../api/auth';
+import {useJoinByLink, useLinkPreview} from '../api/invites';
 import Logo from '../components/Logo';
-import {ApiError} from '../lib/api';
+import {ApiError} from '../api/client';
 
 export default function JoinPage() {
   const {token} = useParams();

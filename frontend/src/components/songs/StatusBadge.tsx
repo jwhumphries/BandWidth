@@ -1,4 +1,4 @@
-import type {SongStatus} from '../../lib/types';
+import type {SongStatus} from '../../api/types';
 
 const labels: Record<SongStatus, string> = {
   not_learned: 'Not learned',

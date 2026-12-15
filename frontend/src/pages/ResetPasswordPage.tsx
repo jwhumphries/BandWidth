@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import type {FormEvent} from 'react';
 import {Link, useSearchParams} from 'react-router';
-import {useConfirmPasswordReset} from '../hooks/auth';
+import {useConfirmPasswordReset} from '../api/auth';
 
 export default function ResetPasswordPage() {
   const [params] = useSearchParams();

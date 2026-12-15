@@ -1,5 +1,5 @@
 import {useCallback, useEffect, useState} from 'react';
-import type {Folder} from './types';
+import type {Folder} from '../api/types';
 
 const PREFIX = 'bandwidth-folder:';
 

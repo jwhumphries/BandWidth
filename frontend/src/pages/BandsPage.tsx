@@ -2,12 +2,12 @@ import {ChevronRight, Plus, Users} from 'lucide-react';
 import {useState} from 'react';
 import type {FormEvent} from 'react';
 import {Link} from 'react-router';
-import {useBands, useCreateBand} from '../hooks/bands';
+import {useBands, useCreateBand} from '../api/bands';
 import {
   useAcceptInvite,
   useDeclineInvite,
   useMyInvites,
-} from '../hooks/invites';
+} from '../api/invites';
 
 export default function BandsPage() {
   const {data: bands = []} = useBands();

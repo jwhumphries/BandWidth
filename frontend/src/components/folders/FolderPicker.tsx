@@ -1,4 +1,4 @@
-import {useFolders, useSetFolderEntries} from '../../hooks/folders';
+import {useFolders, useSetFolderEntries} from '../../api/folders';
 
 export default function FolderPicker({songId}: {songId: number}) {
   const {data: folders = []} = useFolders();

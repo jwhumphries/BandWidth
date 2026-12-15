@@ -2,7 +2,7 @@ import {render, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {describe, expect, it, vi} from 'vitest';
 import FolderSidebarView from './FolderSidebarView';
-import type {Folder} from '../../lib/types';
+import type {Folder} from '../../api/types';
 
 const folders: Folder[] = [
   {id: 1, name: 'Set 1', position: 1, songIds: []},

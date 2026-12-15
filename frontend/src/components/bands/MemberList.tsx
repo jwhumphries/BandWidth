@@ -1,6 +1,6 @@
-import {useMe} from '../../hooks/auth';
-import {useRemoveMember, useSetMemberRole} from '../../hooks/bands';
-import type {BandDetail, BandRole} from '../../lib/types';
+import {useMe} from '../../api/auth';
+import {useRemoveMember, useSetMemberRole} from '../../api/bands';
+import type {BandDetail, BandRole} from '../../api/types';
 
 const roles: BandRole[] = ['viewer', 'editor', 'admin'];
 

@@ -10,8 +10,8 @@ import {
 } from 'lucide-react';
 import type {ReactNode} from 'react';
 import {Link, NavLink, Outlet} from 'react-router';
-import {useLogout, useMe} from '../hooks/auth';
-import {useMyInvites} from '../hooks/invites';
+import {useLogout, useMe} from '../api/auth';
+import {useMyInvites} from '../api/invites';
 import {useTheme} from '../lib/theme';
 import Logo from './Logo';
 

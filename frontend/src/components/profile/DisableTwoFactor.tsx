@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import type {FormEvent} from 'react';
-import {useTwoFactorDisable} from '../../hooks/auth';
+import {useTwoFactorDisable} from '../../api/auth';
 
 export default function DisableTwoFactor() {
   const disable = useTwoFactorDisable();

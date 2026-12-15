@@ -1,12 +1,12 @@
 import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
-import {api, ApiError} from '../lib/api';
+import {api, ApiError} from './client';
 import type {
   BandDetail,
   BandInviteInfo,
   BandRole,
   BandSummary,
   CreatedInvite,
-} from '../lib/types';
+} from './types';
 
 export function useBands() {
   return useQuery<BandSummary[], ApiError>({

@@ -5,7 +5,7 @@ import {
   useFolders,
   useRenameFolder,
   useReorderFolders,
-} from '../../hooks/folders';
+} from '../../api/folders';
 
 /** The personal library's folder rail. */
 export default function FolderSidebar({

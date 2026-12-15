@@ -1,5 +1,5 @@
 import {Users} from 'lucide-react';
-import type {BandLayer} from '../../lib/types';
+import type {BandLayer} from '../../api/types';
 import StatusBadge from './StatusBadge';
 
 export default function BandSection({band}: {band: BandLayer}) {

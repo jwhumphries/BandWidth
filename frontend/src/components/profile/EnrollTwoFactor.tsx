@@ -1,7 +1,7 @@
 import {useEffect, useState} from 'react';
 import type {FormEvent} from 'react';
 import QRCode from 'qrcode';
-import {useTwoFactorSetup, useTwoFactorVerify} from '../../hooks/auth';
+import {useTwoFactorSetup, useTwoFactorVerify} from '../../api/auth';
 
 export default function EnrollTwoFactor({
   onEnrolled,

@@ -1,4 +1,4 @@
-import {useBandFolders, useSetBandFolderEntries} from '../../hooks/bandfolders';
+import {useBandFolders, useSetBandFolderEntries} from '../../api/bandfolders';
 
 export default function BandFolderPicker({
   bandId,

@@ -4,8 +4,8 @@ import {
   useBandInvites,
   useCreateInvite,
   useRevokeInvite,
-} from '../../hooks/bands';
-import type {BandRole} from '../../lib/types';
+} from '../../api/bands';
+import type {BandRole} from '../../api/types';
 
 export default function InviteManager({bandId}: {bandId: number}) {
   const {data: invites = []} = useBandInvites(bandId, true);

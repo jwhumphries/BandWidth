@@ -1,6 +1,6 @@
 import {Navigate, Outlet, useLocation} from 'react-router';
-import {useMe} from '../hooks/auth';
-import {ApiError} from '../lib/api';
+import {useMe} from '../api/auth';
+import {ApiError} from '../api/client';
 
 export default function RequireAuth() {
   const location = useLocation();

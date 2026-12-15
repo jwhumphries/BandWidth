@@ -5,7 +5,7 @@ import {Link, useNavigate, useParams} from 'react-router';
 import BandFolderPicker from '../components/bands/BandFolderPicker';
 import DatePicker from '../components/DatePicker';
 import ConfirmModal from '../components/songs/ConfirmModal';
-import {useBand} from '../hooks/bands';
+import {useBand} from '../api/bands';
 import {
   useBandSong,
   useCreateBandResource,
@@ -13,9 +13,9 @@ import {
   useDeleteBandSong,
   useLogBandRehearsal,
   useUpdateBandSong,
-} from '../hooks/bandsongs';
+} from '../api/bandsongs';
 import {localToday} from '../lib/dates';
-import type {SongStatus} from '../lib/types';
+import type {SongStatus} from '../api/types';
 
 const statusOptions: Array<{value: SongStatus; label: string}> = [
   {value: 'not_learned', label: 'Not learned'},

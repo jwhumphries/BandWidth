@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import type {FormEvent} from 'react';
-import {useCreateBandSong} from '../../hooks/bandsongs';
+import {useCreateBandSong} from '../../api/bandsongs';
 
 export default function AddBandSongModal({
   bandId,

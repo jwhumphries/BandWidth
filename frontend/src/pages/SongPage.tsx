@@ -12,9 +12,9 @@ import {
   useLogPractice,
   useSong,
   useUpdateSong,
-} from '../hooks/songs';
+} from '../api/songs';
 import {localToday} from '../lib/dates';
-import type {SongStatus} from '../lib/types';
+import type {SongStatus} from '../api/types';
 
 const statusOptions: Array<{value: SongStatus; label: string}> = [
   {value: 'not_learned', label: 'Not learned'},

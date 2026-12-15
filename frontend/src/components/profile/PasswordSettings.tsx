@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import type {FormEvent} from 'react';
-import {useChangePassword} from '../../hooks/auth';
+import {useChangePassword} from '../../api/auth';
 
 export default function PasswordSettings() {
   const changePassword = useChangePassword();

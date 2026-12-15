@@ -5,8 +5,8 @@ import FolderSidebar from '../components/folders/FolderSidebar';
 import AddSongModal from '../components/songs/AddSongModal';
 import LibraryProgress from '../components/songs/LibraryProgress';
 import SongRow from '../components/songs/SongRow';
-import {useFolders} from '../hooks/folders';
-import {useLogPractice, useSongs, useUndoPractice} from '../hooks/songs';
+import {useFolders} from '../api/folders';
+import {useLogPractice, useSongs, useUndoPractice} from '../api/songs';
 import {useFolderSelection} from '../lib/folderSelection';
 import {sortSongsByTitle} from '../lib/sort';
 

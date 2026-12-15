@@ -1,9 +1,9 @@
 import {useState} from 'react';
 import {Link} from 'react-router';
 import ConfirmModal from '../songs/ConfirmModal';
-import {useMe} from '../../hooks/auth';
-import {useBands, useRemoveMember} from '../../hooks/bands';
-import type {BandSummary} from '../../lib/types';
+import {useMe} from '../../api/auth';
+import {useBands, useRemoveMember} from '../../api/bands';
+import type {BandSummary} from '../../api/types';
 
 function LeaveButton({band}: {band: BandSummary}) {
   const {data: me} = useMe();

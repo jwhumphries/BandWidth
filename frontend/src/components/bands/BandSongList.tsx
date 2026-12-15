@@ -6,8 +6,8 @@ import {
   useBandSongs,
   useLogBandRehearsalInList,
   useUndoBandRehearsalInList,
-} from '../../hooks/bandsongs';
-import {useBandFolders} from '../../hooks/bandfolders';
+} from '../../api/bandsongs';
+import {useBandFolders} from '../../api/bandfolders';
 import {sortSongsByTitle} from '../../lib/sort';
 
 interface UndoState {

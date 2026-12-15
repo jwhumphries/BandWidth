@@ -1,6 +1,6 @@
 import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
-import {api, ApiError} from '../lib/api';
-import type {Folder} from '../lib/types';
+import {api, ApiError} from './client';
+import type {Folder} from './types';
 
 export function useFolders() {
   return useQuery<Folder[], ApiError>({

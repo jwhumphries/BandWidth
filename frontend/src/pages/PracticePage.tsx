@@ -3,15 +3,15 @@ import {useEffect, useMemo, useState} from 'react';
 import PracticeRow from '../components/practice/PracticeRow';
 import PracticeSourcePicker from '../components/practice/PracticeSourcePicker';
 import ConfirmModal from '../components/songs/ConfirmModal';
-import {useBandFolders} from '../hooks/bandfolders';
-import {useBands} from '../hooks/bands';
+import {useBandFolders} from '../api/bandfolders';
+import {useBands} from '../api/bands';
 import {
   useBandSongs,
   useLogBandRehearsalInList,
   useUndoBandRehearsalInList,
-} from '../hooks/bandsongs';
-import {useFolders} from '../hooks/folders';
-import {useLogPractice, useSongs, useUndoPractice} from '../hooks/songs';
+} from '../api/bandsongs';
+import {useFolders} from '../api/folders';
+import {useLogPractice, useSongs, useUndoPractice} from '../api/songs';
 import {localToday} from '../lib/dates';
 import {
   effectiveMode,
@@ -23,7 +23,7 @@ import {
   suggest,
 } from '../lib/practice';
 import type {ParsedSource, PracticeMode, PracticeState} from '../lib/practice';
-import type {SongListItem} from '../lib/types';
+import type {SongListItem} from '../api/types';
 
 // useBandData subscribes to a source's band song list / folders, enabled only
 // when that source actually needs them.

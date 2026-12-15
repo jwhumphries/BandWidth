@@ -11,7 +11,7 @@ import {
   useDeleteAdminUser,
   useRemoveAllowedEmail,
   useSetAccessPolicy,
-} from '../hooks/admin';
+} from '../api/admin';
 
 type Tab = 'users' | 'bands' | 'access';
 
