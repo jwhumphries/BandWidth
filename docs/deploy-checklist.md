@@ -26,7 +26,7 @@ fly volumes create bandwidth_data --region ord --size 1
 
 ## 3. (Optional) SMTP secrets
 
-Email (invites / password reset) is skipped if these are unset:
+Password-reset email is skipped if these are unset.
 
 ```bash
 fly secrets set BANDWIDTH_SMTP_HOST=... BANDWIDTH_SMTP_PORT=587 \
