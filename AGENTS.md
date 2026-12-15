@@ -34,8 +34,9 @@ dependency management (`go get`, `bun add`).
   `--config` file) into a validated `Config`
 - `internal/handlers/` — HTTP handlers (healthz, SPA fallback, auth,
   account, 2FA, password reset, songs, practice, resources, folders, bands, members, invites, band songs, band rehearsals/resources, band folders) sharing one `API` dependency struct; band folder handlers live in `internal/handlers/bandfolders.go`
-- `internal/static/` — `go:embed` of the frontend build; locally only a
-  placeholder, populated inside the Dagger release build
+- `internal/static/` — `go:embed all:dist` of the frontend build; Vite
+  builds straight into `internal/static/dist` (gitignored except `.gitkeep`;
+  `task generate` fills it locally)
 - `internal/model/` — persisted domain types (User, Session, BackupCode,
   PasswordReset, Song, SongAnnotation, Resource, PracticeEvent, Folder, FolderEntry, Band, BandMember, BandInvite)
 - `internal/repository/` — GORM/SQLite persistence (`Repo` struct; CGO-free
