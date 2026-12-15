@@ -1,31 +1,58 @@
+# task dev: Vite on http://localhost:8080 proxies /api and /healthz to the Go
+# server, which air rebuilds on every .go change.
+name: bandwidth
+
+x-dev-image: &dev-image ghcr.io/jwhumphries/app-base-dev:latest@sha256:918e67f13995bac48e443d04d01a3b7a8d9260dcd5cf16101fa670a624f1568f
+
 services:
-  dev:
-    build:
-      context: .
-      dockerfile: Dockerfile
-      target: dev
-    ports:
-      - "8080:8080"   # Go API
-      - "3000:3000"   # Vite dev server
+  app:
+    image: *dev-image
+    working_dir: /app
+    command: air -c .air.toml
+    environment:
+      BANDWIDTH_DB_PATH: /data/bandwidth.db
+      BANDWIDTH_LOG_LEVEL: debug
+      BANDWIDTH_BASE_URL: http://localhost:8080
+      # Passed through from the host shell when set; mail stays disabled
+      # without SMTP_HOST and SMTP_FROM, and there are no admins by default.
+      BANDWIDTH_ADMIN_EMAILS:
+      BANDWIDTH_SMTP_HOST:
+      BANDWIDTH_SMTP_PORT:
+      BANDWIDTH_SMTP_USER:
+      BANDWIDTH_SMTP_PASS:
+      BANDWIDTH_SMTP_FROM:
     volumes:
       - .:/app
-      - go-mod-cache:/go/pkg/mod
-      - go-build-cache:/go-build-cache
-      - bun-cache:/root/.bun
+      - go-mod:/cache/go-mod
+      - go-build:/cache/go-build
+      - data:/data
+    expose:
+      - "8080"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/healthz"]
+      interval: 5s
+      start_period: 10m
+      start_interval: 2s
+
+  vite:
+    image: *dev-image
+    working_dir: /app/frontend
+    command: sh -c "bun install --frozen-lockfile && exec bun --bun vite"
+    volumes:
+      - .:/app
+      - bun-cache:/cache/bun
       - node-modules:/app/frontend/node_modules
-    environment:
-      - BANDWIDTH_PORT=:8080
-      - BANDWIDTH_LOG_LEVEL=debug
-      - BANDWIDTH_BASE_URL=http://localhost:3000
-      # Passed through from the host shell if set (e.g. `export
-      # BANDWIDTH_ADMIN_EMAILS=you@example.com` before `just dev`); no
-      # value here means no admins in dev by default.
-      - BANDWIDTH_ADMIN_EMAILS
-    stdin_open: true
-    tty: true
+    ports:
+      - "8080:5173"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:5173/"]
+      interval: 5s
+      start_period: 10m
+      start_interval: 2s
 
 volumes:
-  go-mod-cache:
-  go-build-cache:
+  go-mod:
+  go-build:
   bun-cache:
   node-modules:
+  data:

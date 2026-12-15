@@ -12,7 +12,7 @@ func defaults() Config {
 		Addr:     ":8080",
 		LogLevel: "info",
 		DBPath:   "data/bandwidth.db",
-		BaseURL:  "http://localhost:3000",
+		BaseURL:  "http://localhost:8080",
 		SMTPPort: 587,
 	}
 }

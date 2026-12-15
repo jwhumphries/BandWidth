@@ -14,15 +14,17 @@ before adding features. Implementation plans live in
 
 All checks and builds run through Dagger. Do not run `go test`,
 `golangci-lint`, `eslint`, `prettier`, `tsc`, or `vitest` directly on the
-host — use `just` (or `dagger call ...`). The exceptions are the dev loop
-(`just dev` runs air and vite inside a Docker Compose dev container) and
+host — use `task` (or `dagger call ...`). The exceptions are the dev loop
+(`task dev` runs air and Vite in Docker Compose on the app-base dev image) and
 dependency management (`go get`, `bun add`).
 
-- `just dev` — hot-reload dev loop (Go API :8080, Vite :3000; open :3000)
-- `just check` — lint-go, lint-js, typecheck, format-check, test-go,
-  test-frontend, all in parallel in one Dagger session
-- `just fmt` / `just format` — goimports / Prettier write mode
-- `just build` — production container tarball at `tmp/bandwidth-image.tar`
+- `task dev` — hot-reload dev loop on http://localhost:8080 (Vite, proxying
+  `/api` and `/healthz` to the `app` service's air-run Go server); `task dev:stop`
+- `task check` — `dagger check`: lint-go, lint-js, typecheck, format-check,
+  test-go (-race), test-js, all in parallel in one Dagger session
+- `task fmt` — goimports and Prettier write mode
+- `task build` — linux binary at `bin/bandwidth`; `task release` loads the
+  production image into Docker
 
 ## Architecture
 
@@ -32,8 +34,9 @@ dependency management (`go get`, `bun add`).
   `--config` file) into a validated `Config`
 - `internal/handlers/` — HTTP handlers (healthz, SPA fallback, auth,
   account, 2FA, password reset, songs, practice, resources, folders, bands, members, invites, band songs, band rehearsals/resources, band folders) sharing one `API` dependency struct; band folder handlers live in `internal/handlers/bandfolders.go`
-- `internal/static/` — `go:embed` of the frontend build; locally only a
-  placeholder, populated inside the Dagger release build
+- `internal/static/` — `go:embed all:dist` of the frontend build; Vite
+  builds straight into `internal/static/dist` (gitignored except `.gitkeep`;
+  `task generate` fills it locally)
 - `internal/model/` — persisted domain types (User, Session, BackupCode,
   PasswordReset, Song, SongAnnotation, Resource, PracticeEvent, Folder, FolderEntry, Band, BandMember, BandInvite)
 - `internal/repository/` — GORM/SQLite persistence (`Repo` struct; CGO-free
@@ -55,15 +58,13 @@ dependency management (`go get`, `bun add`).
   "new version ready" signal as a reload toast. App icons are pending artwork
   (the manifest is complete but icons is empty; not yet installable — see Task 7
   of the PWA plan).
-- `scripts/develop.sh` — the dev loop run inside the Compose dev container
-  by `just dev` (bun install, then vite + air concurrently)
 - `.github/` — GitHub Actions CI (`workflows/ci.yml` calls the same Dagger
-  functions as `just`), Renovate config, and `workflows/publish.yml` (publish
+  functions as `task`), Renovate config, and `workflows/publish.yml` (publish
   to GHCR via Dagger `Publish` function, then `flyctl deploy --remote-only` to
   fly.io on pushes to `main`)
-- `.dagger/` — CI pipeline; the justfile is a thin wrapper over it. The
-  `Publish` function builds the `Release` container and pushes `:version` +
-  `:latest` tags to a registry (default `ghcr.io/jwhumphries/bandwidth`).
+- `dagger.json` — no local module: the shared `app-base` Dagger module is a
+  pinned toolchain entry, customized with `appName`, `dataDir` and
+  `chownData`; `Taskfile.yml` is a thin wrapper over it.
 - `fly.toml` — single always-on machine (SQLite cannot multi-attach) with a
   Fly volume mounted at `/data` for the SQLite file; `/healthz` health check;
   image pulled from GHCR. The release entrypoint chowns `/data` to the
@@ -75,7 +76,7 @@ dependency management (`go get`, `bun add`).
 All config is `BANDWIDTH_*` env vars via Viper (defaults and validation in
 `internal/config/config.go`): `PORT` (:8080), `LOG_LEVEL` (info), `DB_PATH`
 (data/bandwidth.db), `SECURE_COOKIES` (false; set true behind TLS),
-`BASE_URL` (http://localhost:3000; used in password-reset links),
+`BASE_URL` (http://localhost:8080; used in password-reset links),
 `SMTP_HOST`, `SMTP_PORT` (587), `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`.
 
 Sessions are opaque 256-bit tokens stored hashed (SHA-256) in the DB and

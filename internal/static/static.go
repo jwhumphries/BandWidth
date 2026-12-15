@@ -3,8 +3,9 @@ package static
 
 import "embed"
 
-// Dist holds the built frontend. Locally it contains only a placeholder;
-// the real assets are copied in during the Dagger release build.
+// Dist holds the Vite build (frontend/vite.config.ts writes it here; run
+// `task generate` to fill it locally). The committed .gitkeep keeps the
+// embed compiling before a build.
 //
 //go:embed all:dist
 var Dist embed.FS

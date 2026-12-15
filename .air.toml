@@ -2,10 +2,19 @@ root = "."
 tmp_dir = "tmp"
 
 [build]
-cmd = "go build -o ./tmp/bandwidth ./cmd/bandwidth"
-bin = "tmp/bandwidth"
-include_ext = ["go"]
-exclude_dir = ["frontend", "tmp", "bin", "data", ".dagger", "docs", "scripts", ".git", ".github", ".claude"]
+  cmd = "go build -o ./tmp/bandwidth ./cmd/bandwidth"
+  entrypoint = ["./tmp/bandwidth"]
+  include_ext = ["go"]
+  exclude_dir = ["tmp", "bin", "data", "frontend", "internal/static/dist", ".git", ".task"]
+  exclude_regex = ["_test\\.go$"]
+  delay = 100
+  kill_delay = "500ms"
+  send_interrupt = true
+  # Keep the last good server running on a compile error.
+  stop_on_error = false
+
+[log]
+  time = false
 
 [misc]
-clean_on_exit = true
+  clean_on_exit = true

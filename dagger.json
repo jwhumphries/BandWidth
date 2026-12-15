@@ -1,8 +1,16 @@
 {
   "name": "bandwidth",
-  "engineVersion": "v0.21.4",
-  "sdk": {
-    "source": "go"
-  },
-  "source": ".dagger"
+  "engineVersion": "v0.21.12",
+  "toolchains": [
+    {
+      "name": "app-base",
+      "source": "github.com/jwhumphries/app-base/dagger@v0.3.0",
+      "pin": "72241757aa2994bc8ca963ffa0187f3c37b8f8d5",
+      "customizations": [
+        {"argument": "appName", "default": "bandwidth"},
+        {"argument": "dataDir", "default": "/data"},
+        {"argument": "chownData", "default": "true"}
+      ]
+    }
+  ]
 }

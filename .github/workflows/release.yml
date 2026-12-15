@@ -1,0 +1,25 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    uses: jwhumphries/app-base/.github/workflows/release.yml@72241757aa2994bc8ca963ffa0187f3c37b8f8d5 # v0.3.0
+    with:
+      # Set to true after the one-time fly.io setup in app-base docs/deploy-fly.md.
+      fly: false
+    secrets:
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
