@@ -6,10 +6,10 @@ import (
 	"strings"
 
 	"github.com/labstack/echo/v5"
-	"gorm.io/gorm"
 
 	appmw "github.com/jwhumphries/bandwidth/internal/middleware"
 	"github.com/jwhumphries/bandwidth/internal/model"
+	"github.com/jwhumphries/bandwidth/internal/repository"
 )
 
 // bandAccess parses the :id band, loads the caller's role, and enforces a
@@ -26,7 +26,7 @@ func (a *API) bandAccess(c *echo.Context, minRole model.BandRole) (uint, model.B
 	}
 	role, err := a.Repo.MemberRole(id, user.ID)
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+		if errors.Is(err, repository.ErrNotFound) {
 			return 0, "", echo.NewHTTPError(http.StatusNotFound, "band not found")
 		}
 		return 0, "", err

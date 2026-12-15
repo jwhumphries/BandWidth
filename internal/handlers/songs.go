@@ -7,10 +7,10 @@ import (
 	"strings"
 
 	"github.com/labstack/echo/v5"
-	"gorm.io/gorm"
 
 	appmw "github.com/jwhumphries/bandwidth/internal/middleware"
 	"github.com/jwhumphries/bandwidth/internal/model"
+	"github.com/jwhumphries/bandwidth/internal/repository"
 )
 
 const (
@@ -27,9 +27,9 @@ func songID(c *echo.Context) (uint, error) {
 	return uint(id), nil
 }
 
-// notFoundOr maps gorm.ErrRecordNotFound to a 404 and passes other errors through.
+// notFoundOr maps repository.ErrNotFound to a 404 and passes other errors through.
 func notFoundOr(err error, what string) error {
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, repository.ErrNotFound) {
 		return echo.NewHTTPError(http.StatusNotFound, what+" not found")
 	}
 	return err
@@ -43,7 +43,7 @@ func (a *API) songDetailResponse(song *model.Song, userID uint) (map[string]any,
 	if ann, err := a.Repo.AnnotationForSongUser(song.ID, userID); err == nil {
 		status = ann.Status
 		notes = ann.Notes
-	} else if !errors.Is(err, gorm.ErrRecordNotFound) {
+	} else if !errors.Is(err, repository.ErrNotFound) {
 		return nil, err
 	}
 	resources, err := a.Repo.ResourcesForSongUser(song.ID, userID)

@@ -6,16 +6,16 @@ import (
 	"strings"
 
 	"github.com/labstack/echo/v5"
-	"gorm.io/gorm"
 
 	appmw "github.com/jwhumphries/bandwidth/internal/middleware"
 	"github.com/jwhumphries/bandwidth/internal/model"
+	"github.com/jwhumphries/bandwidth/internal/repository"
 )
 
 // badRequestOrErr maps a not-found to a 400 with msg (used where bad input
 // names missing rows) and passes other errors through.
 func badRequestOrErr(err error, msg string) error {
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, repository.ErrNotFound) {
 		return echo.NewHTTPError(http.StatusBadRequest, msg)
 	}
 	return err

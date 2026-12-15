@@ -7,9 +7,9 @@ import (
 	"strings"
 
 	"github.com/labstack/echo/v5"
-	"gorm.io/gorm"
 
 	"github.com/jwhumphries/bandwidth/internal/model"
+	"github.com/jwhumphries/bandwidth/internal/repository"
 )
 
 // bandSongID parses the :songId path parameter.
@@ -41,7 +41,7 @@ func (a *API) bandSongDetailResponse(song *model.Song, bandID uint) (map[string]
 	if ann, err := a.Repo.BandAnnotationForSong(song.ID, bandID); err == nil {
 		status = ann.Status
 		notes = ann.Notes
-	} else if !errors.Is(err, gorm.ErrRecordNotFound) {
+	} else if !errors.Is(err, repository.ErrNotFound) {
 		return nil, err
 	}
 	resources, err := a.Repo.ResourcesForSongBand(song.ID, bandID)

@@ -4,8 +4,6 @@ import (
 	"errors"
 	"time"
 
-	"gorm.io/gorm"
-
 	"github.com/jwhumphries/bandwidth/internal/model"
 )
 
@@ -64,8 +62,8 @@ func (r *Repo) AllBands() ([]AdminBandSummary, error) {
 // if this is the first access.
 func (r *Repo) accessPolicy() (*model.AccessPolicy, error) {
 	var policy model.AccessPolicy
-	err := r.db.First(&policy).Error
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	err := notFound(r.db.First(&policy).Error)
+	if errors.Is(err, ErrNotFound) {
 		policy = model.AccessPolicy{Enabled: false}
 		if err := r.db.Create(&policy).Error; err != nil {
 			return nil, err
@@ -136,7 +134,7 @@ func (r *Repo) RemoveAllowedEmail(id uint) error {
 		return res.Error
 	}
 	if res.RowsAffected != 1 {
-		return gorm.ErrRecordNotFound
+		return ErrNotFound
 	}
 	return nil
 }

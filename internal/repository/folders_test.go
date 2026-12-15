@@ -3,8 +3,6 @@ package repository
 import (
 	"errors"
 	"testing"
-
-	"gorm.io/gorm"
 )
 
 func TestFolderLifecycle(t *testing.T) {
@@ -69,11 +67,11 @@ func TestFolderLifecycle(t *testing.T) {
 
 	// A reorder must name every folder exactly once; partial or duplicated
 	// lists would leave stale or colliding positions behind.
-	if err := repo.ReorderFolders(user.ID, []uint{f1.ID}); !errors.Is(err, gorm.ErrRecordNotFound) {
-		t.Errorf("partial reorder = %v, want ErrRecordNotFound", err)
+	if err := repo.ReorderFolders(user.ID, []uint{f1.ID}); !errors.Is(err, ErrNotFound) {
+		t.Errorf("partial reorder = %v, want ErrNotFound", err)
 	}
-	if err := repo.ReorderFolders(user.ID, []uint{f1.ID, f1.ID}); !errors.Is(err, gorm.ErrRecordNotFound) {
-		t.Errorf("duplicated reorder = %v, want ErrRecordNotFound", err)
+	if err := repo.ReorderFolders(user.ID, []uint{f1.ID, f1.ID}); !errors.Is(err, ErrNotFound) {
+		t.Errorf("duplicated reorder = %v, want ErrNotFound", err)
 	}
 	folders, _ = repo.FoldersForUser(user.ID)
 	if folders[0].ID != f2.ID {
@@ -144,7 +142,7 @@ func TestPersonalFolderHoldsBandSong(t *testing.T) {
 	bob := bobUser.ID
 	bobFolder, _ := repo.CreateFolder(bob, "Bob's")
 	err = repo.SetFolderEntries(bobFolder.ID, bob, []uint{bandSong.ID})
-	if !errors.Is(err, gorm.ErrRecordNotFound) {
-		t.Fatalf("non-member entry = %v, want ErrRecordNotFound", err)
+	if !errors.Is(err, ErrNotFound) {
+		t.Fatalf("non-member entry = %v, want ErrNotFound", err)
 	}
 }

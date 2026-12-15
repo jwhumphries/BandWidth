@@ -38,8 +38,8 @@ func (r *Repo) createResource(songID uint, s subj, url, label string) (*model.Re
 func (r *Repo) resourceForSubject(resourceID, songID uint, s subj) (*model.Resource, error) {
 	var res model.Resource
 	cond, id := s.scope()
-	err := r.db.Where("id = ? AND song_id = ? AND "+cond, resourceID, songID, id).
-		First(&res).Error
+	err := notFound(r.db.Where("id = ? AND song_id = ? AND "+cond, resourceID, songID, id).
+		First(&res).Error)
 	if err != nil {
 		return nil, err
 	}

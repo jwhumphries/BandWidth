@@ -58,7 +58,7 @@ func (r *Repo) createFolder(s subj, name string) (*model.Folder, error) {
 func (r *Repo) folderForOwner(folderID uint, s subj) (*model.Folder, error) {
 	var folder model.Folder
 	cond, id := s.ownerScope()
-	err := r.db.Where("id = ? AND "+cond, folderID, id).First(&folder).Error
+	err := notFound(r.db.Where("id = ? AND "+cond, folderID, id).First(&folder).Error)
 	if err != nil {
 		return nil, err
 	}
@@ -160,7 +160,7 @@ func (r *Repo) reorderFolders(s subj, folderIDs []uint) error {
 	seen := make(map[uint]struct{}, len(folderIDs))
 	for _, fid := range folderIDs {
 		if _, dup := seen[fid]; dup {
-			return fmt.Errorf("folder %d listed twice: %w", fid, gorm.ErrRecordNotFound)
+			return fmt.Errorf("folder %d listed twice: %w", fid, ErrNotFound)
 		}
 		seen[fid] = struct{}{}
 	}
@@ -171,7 +171,7 @@ func (r *Repo) reorderFolders(s subj, folderIDs []uint) error {
 			return err
 		}
 		if total != int64(len(folderIDs)) {
-			return fmt.Errorf("order must name all %d folders: %w", total, gorm.ErrRecordNotFound)
+			return fmt.Errorf("order must name all %d folders: %w", total, ErrNotFound)
 		}
 		for i, fid := range folderIDs {
 			res := tx.Model(&model.Folder{}).
@@ -181,7 +181,7 @@ func (r *Repo) reorderFolders(s subj, folderIDs []uint) error {
 				return res.Error
 			}
 			if res.RowsAffected != 1 {
-				return fmt.Errorf("folder %d not found: %w", fid, gorm.ErrRecordNotFound)
+				return fmt.Errorf("folder %d not found: %w", fid, ErrNotFound)
 			}
 		}
 		return nil
@@ -210,7 +210,7 @@ func (r *Repo) setFolderEntries(folderID uint, s subj, songIDs []uint) error {
 			return err
 		}
 		if !ok {
-			return fmt.Errorf("one or more songs not found: %w", gorm.ErrRecordNotFound)
+			return fmt.Errorf("one or more songs not found: %w", ErrNotFound)
 		}
 	}
 	return r.db.Transaction(func(tx *gorm.DB) error {

@@ -3,8 +3,6 @@ package repository
 import (
 	"errors"
 	"testing"
-
-	"gorm.io/gorm"
 )
 
 func TestBandFolderCRUDAndEntries(t *testing.T) {
@@ -48,8 +46,8 @@ func TestBandFolderCRUDAndEntries(t *testing.T) {
 	otherBand := otherBandObj.ID
 	otherSong, _ := repo.CreateBandSong(otherBand, "Creep", "Radiohead")
 	err = repo.SetBandFolderEntries(f1.ID, band, []uint{otherSong.ID})
-	if !errors.Is(err, gorm.ErrRecordNotFound) {
-		t.Fatalf("cross-band entry = %v, want ErrRecordNotFound", err)
+	if !errors.Is(err, ErrNotFound) {
+		t.Fatalf("cross-band entry = %v, want ErrNotFound", err)
 	}
 
 	// Rename, reorder, delete operate only on this band's folders.

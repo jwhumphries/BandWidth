@@ -1,6 +1,7 @@
 package repository
 
 import (
+	"errors"
 	"testing"
 
 	"github.com/jwhumphries/bandwidth/internal/model"
@@ -142,5 +143,19 @@ func TestDeleteUserClearsPersonalLayerOnOtherBands(t *testing.T) {
 		Where("song_id = ? AND user_id = ?", song.ID, bob.ID).Count(&n)
 	if n != 0 {
 		t.Errorf("bob's personal layer survived his own deletion: %d rows", n)
+	}
+}
+
+func TestMissingRowsReturnErrNotFound(t *testing.T) {
+	repo := testRepo(t)
+
+	if _, err := repo.UserByID(999); !errors.Is(err, ErrNotFound) {
+		t.Errorf("UserByID(999) err = %v, want ErrNotFound", err)
+	}
+	if _, err := repo.UserByLogin("nobody"); !errors.Is(err, ErrNotFound) {
+		t.Errorf("UserByLogin(nobody) err = %v, want ErrNotFound", err)
+	}
+	if _, err := repo.SessionUser("bogus"); !errors.Is(err, ErrNotFound) {
+		t.Errorf("SessionUser(bogus) err = %v, want ErrNotFound", err)
 	}
 }

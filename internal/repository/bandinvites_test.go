@@ -5,8 +5,6 @@ import (
 	"testing"
 	"time"
 
-	"gorm.io/gorm"
-
 	"github.com/jwhumphries/bandwidth/internal/model"
 )
 
@@ -103,8 +101,8 @@ func TestBandNameByLinkToken(t *testing.T) {
 	}
 
 	// Bogus token is not found.
-	if _, err := repo.BandNameByLinkToken("bogus"); !errors.Is(err, gorm.ErrRecordNotFound) {
-		t.Errorf("bogus token err = %v; want ErrRecordNotFound", err)
+	if _, err := repo.BandNameByLinkToken("bogus"); !errors.Is(err, ErrNotFound) {
+		t.Errorf("bogus token err = %v; want ErrNotFound", err)
 	}
 
 	// Revoked link stops resolving.
@@ -115,8 +113,8 @@ func TestBandNameByLinkToken(t *testing.T) {
 	if err := repo.RevokeInvite(invites[0].ID, band.ID); err != nil {
 		t.Fatalf("RevokeInvite: %v", err)
 	}
-	if _, err := repo.BandNameByLinkToken(token); !errors.Is(err, gorm.ErrRecordNotFound) {
-		t.Errorf("revoked token err = %v; want ErrRecordNotFound", err)
+	if _, err := repo.BandNameByLinkToken(token); !errors.Is(err, ErrNotFound) {
+		t.Errorf("revoked token err = %v; want ErrNotFound", err)
 	}
 }
 

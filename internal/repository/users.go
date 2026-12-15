@@ -35,7 +35,7 @@ func (r *Repo) CreateUser(username, email, passwordHash string) (*model.User, er
 // UserByLogin finds a user by username or email.
 func (r *Repo) UserByLogin(login string) (*model.User, error) {
 	var user model.User
-	err := r.db.Where("username = ? OR email = ?", login, login).First(&user).Error
+	err := notFound(r.db.Where("username = ? OR email = ?", login, login).First(&user).Error)
 	if err != nil {
 		return nil, err
 	}
@@ -45,7 +45,7 @@ func (r *Repo) UserByLogin(login string) (*model.User, error) {
 // UserByID finds a user by primary key.
 func (r *Repo) UserByID(id uint) (*model.User, error) {
 	var user model.User
-	if err := r.db.First(&user, id).Error; err != nil {
+	if err := notFound(r.db.First(&user, id).Error); err != nil {
 		return nil, err
 	}
 	return &user, nil

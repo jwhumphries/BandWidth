@@ -3,8 +3,6 @@ package repository
 import (
 	"time"
 
-	"gorm.io/gorm"
-
 	"github.com/jwhumphries/bandwidth/internal/auth"
 	"github.com/jwhumphries/bandwidth/internal/model"
 )
@@ -38,11 +36,11 @@ func (r *Repo) ConsumePasswordReset(token string) (uint, error) {
 		return 0, res.Error
 	}
 	if res.RowsAffected != 1 {
-		return 0, gorm.ErrRecordNotFound
+		return 0, ErrNotFound
 	}
 
 	var reset model.PasswordReset
-	if err := r.db.Where("token_hash = ?", hash).First(&reset).Error; err != nil {
+	if err := notFound(r.db.Where("token_hash = ?", hash).First(&reset).Error); err != nil {
 		return 0, err
 	}
 	return reset.UserID, nil

@@ -66,18 +66,18 @@ func (r *Repo) BandsForUser(userID uint) ([]BandSummary, error) {
 // BandByID loads a band.
 func (r *Repo) BandByID(bandID uint) (*model.Band, error) {
 	var band model.Band
-	if err := r.db.First(&band, bandID).Error; err != nil {
+	if err := notFound(r.db.First(&band, bandID).Error); err != nil {
 		return nil, err
 	}
 	return &band, nil
 }
 
 // MemberRole returns the user's role in the band, or
-// gorm.ErrRecordNotFound for non-members.
+// ErrNotFound for non-members.
 func (r *Repo) MemberRole(bandID, userID uint) (model.BandRole, error) {
 	var member model.BandMember
-	err := r.db.Where("band_id = ? AND user_id = ?", bandID, userID).
-		First(&member).Error
+	err := notFound(r.db.Where("band_id = ? AND user_id = ?", bandID, userID).
+		First(&member).Error)
 	if err != nil {
 		return "", err
 	}
@@ -114,7 +114,7 @@ func (r *Repo) SetMemberRole(bandID, userID uint, role model.BandRole) error {
 		return res.Error
 	}
 	if res.RowsAffected != 1 {
-		return gorm.ErrRecordNotFound
+		return ErrNotFound
 	}
 	return nil
 }
@@ -126,9 +126,9 @@ func (r *Repo) SetMemberRole(bandID, userID uint, role model.BandRole) error {
 func (r *Repo) RemoveMember(bandID, userID uint) error {
 	return r.db.Transaction(func(tx *gorm.DB) error {
 		var member model.BandMember
-		if err := tx.Where("band_id = ? AND user_id = ?", bandID, userID).
-			First(&member).Error; err != nil {
-			return err // gorm.ErrRecordNotFound for non-members
+		if err := notFound(tx.Where("band_id = ? AND user_id = ?", bandID, userID).
+			First(&member).Error); err != nil {
+			return err // ErrNotFound for non-members
 		}
 		var songs []model.Song
 		if err := tx.Where("owner_band_id = ?", bandID).Find(&songs).Error; err != nil {

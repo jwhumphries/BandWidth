@@ -7,7 +7,6 @@ import (
 	"strings"
 
 	"github.com/labstack/echo/v5"
-	"gorm.io/gorm"
 
 	appmw "github.com/jwhumphries/bandwidth/internal/middleware"
 	"github.com/jwhumphries/bandwidth/internal/model"
@@ -72,7 +71,7 @@ func (a *API) CreateInvite(c *echo.Context) error {
 	}
 	invitee, err := a.Repo.UserByLogin(username)
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+		if errors.Is(err, repository.ErrNotFound) {
 			return echo.NewHTTPError(http.StatusNotFound, "no such user")
 		}
 		return err

@@ -96,8 +96,8 @@ func deleteBandSongRows(tx *gorm.DB, songID uint) error {
 func (r *Repo) DeleteBandSong(songID, bandID uint) error {
 	return r.db.Transaction(func(tx *gorm.DB) error {
 		var song model.Song
-		if err := tx.Where("id = ? AND owner_band_id = ?", songID, bandID).
-			First(&song).Error; err != nil {
+		if err := notFound(tx.Where("id = ? AND owner_band_id = ?", songID, bandID).
+			First(&song).Error); err != nil {
 			return err
 		}
 		var members []model.BandMember

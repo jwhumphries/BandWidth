@@ -65,8 +65,8 @@ func (r *Repo) SongsForUser(userID uint) ([]SongListItem, error) {
 // band visibility arrives with the bands plan).
 func (r *Repo) SongForUser(songID, userID uint) (*model.Song, error) {
 	var song model.Song
-	err := r.db.Where("id = ? AND owner_user_id = ?", songID, userID).
-		First(&song).Error
+	err := notFound(r.db.Where("id = ? AND owner_user_id = ?", songID, userID).
+		First(&song).Error)
 	if err != nil {
 		return nil, err
 	}
@@ -81,7 +81,7 @@ func (r *Repo) SaveSong(song *model.Song) error {
 func (r *Repo) annotationForSong(songID uint, s subj) (*model.SongAnnotation, error) {
 	var ann model.SongAnnotation
 	cond, id := s.scope()
-	err := r.db.Where("song_id = ? AND "+cond, songID, id).First(&ann).Error
+	err := notFound(r.db.Where("song_id = ? AND "+cond, songID, id).First(&ann).Error)
 	if err != nil {
 		return nil, err
 	}
@@ -103,7 +103,7 @@ func (r *Repo) tryUpsertAnnotation(songID uint, s subj, status *model.SongStatus
 	switch {
 	case err == nil:
 		// existing row
-	case errors.Is(err, gorm.ErrRecordNotFound):
+	case errors.Is(err, ErrNotFound):
 		ann = &model.SongAnnotation{
 			SongID: songID, UserID: s.userID, BandID: s.bandID,
 			Status: model.StatusNotLearned,
@@ -121,7 +121,7 @@ func (r *Repo) tryUpsertAnnotation(songID uint, s subj, status *model.SongStatus
 }
 
 // AnnotationForSongUser returns the user's annotation row, or
-// gorm.ErrRecordNotFound when none exists yet.
+// ErrNotFound when none exists yet.
 func (r *Repo) AnnotationForSongUser(songID, userID uint) (*model.SongAnnotation, error) {
 	return r.annotationForSong(songID, userSubj(userID))
 }
@@ -133,7 +133,7 @@ func (r *Repo) UpsertAnnotation(songID, userID uint, status *model.SongStatus, n
 }
 
 // BandAnnotationForSong returns the band's annotation row, or
-// gorm.ErrRecordNotFound when none exists yet.
+// ErrNotFound when none exists yet.
 func (r *Repo) BandAnnotationForSong(songID, bandID uint) (*model.SongAnnotation, error) {
 	return r.annotationForSong(songID, bandSubj(bandID))
 }
@@ -180,7 +180,7 @@ func (r *Repo) SongsForBand(bandID uint) ([]SongListItem, error) {
 // SongForBand returns a band-owned song.
 func (r *Repo) SongForBand(songID, bandID uint) (*model.Song, error) {
 	var song model.Song
-	err := r.db.Where("id = ? AND owner_band_id = ?", songID, bandID).First(&song).Error
+	err := notFound(r.db.Where("id = ? AND owner_band_id = ?", songID, bandID).First(&song).Error)
 	if err != nil {
 		return nil, err
 	}
@@ -191,11 +191,11 @@ func (r *Repo) SongForBand(songID, bandID uint) (*model.Song, error) {
 // owned by a band they belong to.
 func (r *Repo) SongVisibleToUser(songID, userID uint) (*model.Song, error) {
 	var song model.Song
-	err := r.db.
+	err := notFound(r.db.
 		Where(`id = ? AND (owner_user_id = ? OR owner_band_id IN
 			(SELECT band_id FROM band_members WHERE user_id = ?))`,
 			songID, userID, userID).
-		First(&song).Error
+		First(&song).Error)
 	if err != nil {
 		return nil, err
 	}

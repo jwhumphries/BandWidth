@@ -52,7 +52,7 @@ func pendingInviteScope(db *gorm.DB) *gorm.DB {
 func (r *Repo) CreateDirectInvite(bandID, invitedUserID uint, role model.BandRole, createdBy uint) (*model.BandInvite, error) {
 	if _, err := r.MemberRole(bandID, invitedUserID); err == nil {
 		return nil, ErrAlreadyMember
-	} else if !errors.Is(err, gorm.ErrRecordNotFound) {
+	} else if !errors.Is(err, ErrNotFound) {
 		return nil, err
 	}
 	var n int64
@@ -136,7 +136,7 @@ func (r *Repo) RevokeInvite(inviteID, bandID uint) error {
 		return res.Error
 	}
 	if res.RowsAffected != 1 {
-		return gorm.ErrRecordNotFound
+		return ErrNotFound
 	}
 	return nil
 }
@@ -145,9 +145,9 @@ func (r *Repo) RevokeInvite(inviteID, bandID uint) error {
 // Single-use; idempotent if the user is somehow already a member.
 func (r *Repo) AcceptInvite(inviteID, userID uint) (uint, error) {
 	var invite model.BandInvite
-	err := pendingInviteScope(r.db).
+	err := notFound(pendingInviteScope(r.db).
 		Where("id = ? AND invited_user_id = ?", inviteID, userID).
-		First(&invite).Error
+		First(&invite).Error)
 	if err != nil {
 		return 0, err
 	}
@@ -187,7 +187,7 @@ func (r *Repo) DeclineInvite(inviteID, userID uint) error {
 		return res.Error
 	}
 	if res.RowsAffected != 1 {
-		return gorm.ErrRecordNotFound
+		return ErrNotFound
 	}
 	return nil
 }
@@ -206,7 +206,7 @@ func (r *Repo) BandNameByLinkToken(token string) (string, error) {
 		return "", err
 	}
 	if len(names) == 0 {
-		return "", gorm.ErrRecordNotFound
+		return "", ErrNotFound
 	}
 	return names[0], nil
 }
@@ -215,15 +215,15 @@ func (r *Repo) BandNameByLinkToken(token string) (string, error) {
 func (r *Repo) JoinByLink(token string, userID uint) (uint, error) {
 	hash := auth.HashToken(token)
 	var invite model.BandInvite
-	err := pendingInviteScope(r.db).
+	err := notFound(pendingInviteScope(r.db).
 		Where("token_hash = ?", hash).
-		First(&invite).Error
+		First(&invite).Error)
 	if err != nil {
 		return 0, err
 	}
 	if _, err := r.MemberRole(invite.BandID, userID); err == nil {
 		return invite.BandID, nil
-	} else if !errors.Is(err, gorm.ErrRecordNotFound) {
+	} else if !errors.Is(err, ErrNotFound) {
 		return 0, err
 	}
 	if err := r.AddMember(invite.BandID, userID, invite.Role); err != nil {

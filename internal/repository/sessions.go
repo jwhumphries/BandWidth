@@ -24,9 +24,9 @@ func (r *Repo) CreateSession(userID uint) (string, error) {
 // SessionUser returns the user owning an unexpired session token.
 func (r *Repo) SessionUser(token string) (*model.User, error) {
 	var session model.Session
-	err := r.db.
+	err := notFound(r.db.
 		Where("token_hash = ? AND expires_at > ?", auth.HashToken(token), time.Now()).
-		First(&session).Error
+		First(&session).Error)
 	if err != nil {
 		return nil, err
 	}
