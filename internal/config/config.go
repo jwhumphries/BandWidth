@@ -40,7 +40,7 @@ func Load(file string) (Config, error) {
 	v.SetDefault("log_level", "info")
 	v.SetDefault("db_path", "data/bandwidth.db")
 	v.SetDefault("secure_cookies", false)
-	v.SetDefault("base_url", "http://localhost:3000")
+	v.SetDefault("base_url", "http://localhost:8080")
 	v.SetDefault("smtp_host", "")
 	v.SetDefault("smtp_port", 587)
 	v.SetDefault("smtp_user", "")

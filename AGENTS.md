@@ -15,10 +15,11 @@ before adding features. Implementation plans live in
 All checks and builds run through Dagger. Do not run `go test`,
 `golangci-lint`, `eslint`, `prettier`, `tsc`, or `vitest` directly on the
 host — use `task` (or `dagger call ...`). The exceptions are the dev loop
-(`task dev` runs air and vite inside a Docker Compose dev container) and
+(`task dev` runs air and Vite in Docker Compose on the app-base dev image) and
 dependency management (`go get`, `bun add`).
 
-- `task dev` — hot-reload dev loop (Go API :8080, Vite :3000; open :3000)
+- `task dev` — hot-reload dev loop on http://localhost:8080 (Vite, proxying
+  `/api` and `/healthz` to the `app` service's air-run Go server); `task dev:stop`
 - `task check` — `dagger check`: lint-go, lint-js, typecheck, format-check,
   test-go (-race), test-js, all in parallel in one Dagger session
 - `task fmt` — goimports and Prettier write mode
@@ -56,8 +57,6 @@ dependency management (`go get`, `bun add`).
   "new version ready" signal as a reload toast. App icons are pending artwork
   (the manifest is complete but icons is empty; not yet installable — see Task 7
   of the PWA plan).
-- `scripts/develop.sh` — the dev loop run inside the Compose dev container
-  by `task dev` (bun install, then vite + air concurrently)
 - `.github/` — GitHub Actions CI (`workflows/ci.yml` calls the same Dagger
   functions as `task`), Renovate config, and `workflows/publish.yml` (publish
   to GHCR via Dagger `Publish` function, then `flyctl deploy --remote-only` to
@@ -76,7 +75,7 @@ dependency management (`go get`, `bun add`).
 All config is `BANDWIDTH_*` env vars via Viper (defaults and validation in
 `internal/config/config.go`): `PORT` (:8080), `LOG_LEVEL` (info), `DB_PATH`
 (data/bandwidth.db), `SECURE_COOKIES` (false; set true behind TLS),
-`BASE_URL` (http://localhost:3000; used in password-reset links),
+`BASE_URL` (http://localhost:8080; used in password-reset links),
 `SMTP_HOST`, `SMTP_PORT` (587), `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`.
 
 Sessions are opaque 256-bit tokens stored hashed (SHA-256) in the DB and

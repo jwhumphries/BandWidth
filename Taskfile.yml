@@ -57,10 +57,10 @@ tasks:
       - $(git config --get attest.bin || echo go tool attest) verify
 
   dev:
-    desc: Start the dev stack on http://localhost:3000 (Vite HMR + air)
+    desc: Start the dev stack on http://localhost:8080 (Vite HMR + air)
     cmds:
-      - docker compose up --build --detach
-      - echo "http://localhost:3000 (task dev:logs, task dev:stop)"
+      - docker compose up --detach --wait --wait-timeout 900
+      - echo "http://localhost:8080 (task dev:logs, task dev:stop)"
 
   dev:stop:
     desc: Stop the dev stack (volumes are kept)
