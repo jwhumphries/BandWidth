@@ -42,7 +42,7 @@ func addMemberAs(t *testing.T, _ *echo.Echo, _ *http.Cookie, api *API, band uint
 		t.Fatalf("addMemberAs: unknown role %q", roleStr)
 	}
 	userID := mustUserID(t, api, username)
-	if err := api.Repo.AddMember(band, userID, role); err != nil {
+	if err := api.Repo.AddMember(t.Context(), band, userID, role); err != nil {
 		t.Fatalf("addMemberAs %s as %s: %v", username, roleStr, err)
 	}
 }

@@ -71,7 +71,7 @@ func runServer(ctx context.Context, cfg config.Config) error {
 	// Expired sessions, reset tokens, and dead invites accumulate otherwise;
 	// purge at startup and daily while the (always-on) machine runs.
 	purge := func() {
-		if err := repo.PurgeExpired(); err != nil {
+		if err := repo.PurgeExpired(ctx); err != nil {
 			logger.Warn("purging expired rows", "error", err)
 		}
 	}

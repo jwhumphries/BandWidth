@@ -24,7 +24,7 @@ func (a *API) RequestPasswordReset(c *echo.Context) error {
 	}
 
 	email := strings.ToLower(strings.TrimSpace(req.Email))
-	user, err := a.Repo.UserByLogin(email)
+	user, err := a.Repo.UserByLogin(c.Request().Context(), email)
 	if err != nil {
 		// Burn a comparable token-hash computation so an unknown email
 		// doesn't return faster than a known one. This doesn't hide the
@@ -33,7 +33,7 @@ func (a *API) RequestPasswordReset(c *echo.Context) error {
 		auth.HashToken(auth.NewToken())
 		return c.NoContent(http.StatusNoContent)
 	}
-	if token, err := a.Repo.CreatePasswordReset(user.ID); err == nil {
+	if token, err := a.Repo.CreatePasswordReset(c.Request().Context(), user.ID); err == nil {
 		link := fmt.Sprintf("%s/reset-password?token=%s", a.BaseURL, token)
 		if err := a.Mailer.Send(user.Email, "Reset your BandWidth password",
 			"Someone (hopefully you) asked to reset your BandWidth password.\n\n"+
@@ -68,11 +68,11 @@ func (a *API) ConfirmPasswordReset(c *echo.Context) error {
 	// The token is consumed before the password write; if hashing or saving
 	// fails the token is burned and the user re-requests a link. Accepted
 	// trade-off to keep single-use enforcement atomic.
-	userID, err := a.Repo.ConsumePasswordReset(req.Token)
+	userID, err := a.Repo.ConsumePasswordReset(c.Request().Context(), req.Token)
 	if err != nil {
 		return echo.NewHTTPError(http.StatusBadRequest, "invalid or expired reset token")
 	}
-	user, err := a.Repo.UserByID(userID)
+	user, err := a.Repo.UserByID(c.Request().Context(), userID)
 	if err != nil {
 		return err
 	}
@@ -81,10 +81,10 @@ func (a *API) ConfirmPasswordReset(c *echo.Context) error {
 		return err
 	}
 	user.PasswordHash = hash
-	if err := a.Repo.SaveUser(user); err != nil {
+	if err := a.Repo.SaveUser(c.Request().Context(), user); err != nil {
 		return err
 	}
-	if err := a.Repo.DeleteUserSessions(user.ID); err != nil {
+	if err := a.Repo.DeleteUserSessions(c.Request().Context(), user.ID); err != nil {
 		return err
 	}
 	return c.NoContent(http.StatusNoContent)

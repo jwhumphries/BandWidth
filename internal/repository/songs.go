@@ -1,6 +1,7 @@
 package repository
 
 import (
+	"context"
 	"errors"
 	"fmt"
 
@@ -24,9 +25,9 @@ type SongListItem struct {
 }
 
 // CreateSong inserts a user-owned song.
-func (r *Repo) CreateSong(userID uint, title, artist string) (*model.Song, error) {
+func (r *Repo) CreateSong(ctx context.Context, userID uint, title, artist string) (*model.Song, error) {
 	song := &model.Song{Title: title, Artist: artist, OwnerUserID: &userID}
-	if err := r.db.Create(song).Error; err != nil {
+	if err := r.db.WithContext(ctx).Create(song).Error; err != nil {
 		return nil, err
 	}
 	return song, nil
@@ -35,9 +36,9 @@ func (r *Repo) CreateSong(userID uint, title, artist string) (*model.Song, error
 // SongsForUser returns the member's library: songs they own plus songs owned
 // by bands they belong to, each with the user's own annotation/practice
 // layer (so a band song shows the member's personal status, not the band's).
-func (r *Repo) SongsForUser(userID uint) ([]SongListItem, error) {
+func (r *Repo) SongsForUser(ctx context.Context, userID uint) ([]SongListItem, error) {
 	items := []SongListItem{}
-	err := r.db.Table("songs").
+	err := r.db.WithContext(ctx).Table("songs").
 		Select(`songs.id, songs.title, songs.artist,
 			COALESCE(sa.status, 'not_learned') AS status,
 			COALESCE(pe.last_practiced_at, '') AS last_practiced_at,
@@ -63,9 +64,9 @@ func (r *Repo) SongsForUser(userID uint) ([]SongListItem, error) {
 
 // SongForUser returns a song if it is visible to the user (owned by them;
 // band visibility arrives with the bands plan).
-func (r *Repo) SongForUser(songID, userID uint) (*model.Song, error) {
+func (r *Repo) SongForUser(ctx context.Context, songID, userID uint) (*model.Song, error) {
 	var song model.Song
-	err := notFound(r.db.Where("id = ? AND owner_user_id = ?", songID, userID).
+	err := notFound(r.db.WithContext(ctx).Where("id = ? AND owner_user_id = ?", songID, userID).
 		First(&song).Error)
 	if err != nil {
 		return nil, err
@@ -74,32 +75,32 @@ func (r *Repo) SongForUser(songID, userID uint) (*model.Song, error) {
 }
 
 // SaveSong persists identity changes to a song.
-func (r *Repo) SaveSong(song *model.Song) error {
-	return r.db.Save(song).Error
+func (r *Repo) SaveSong(ctx context.Context, song *model.Song) error {
+	return r.db.WithContext(ctx).Save(song).Error
 }
 
-func (r *Repo) annotationForSong(songID uint, s subj) (*model.SongAnnotation, error) {
+func (r *Repo) annotationForSong(ctx context.Context, songID uint, s subj) (*model.SongAnnotation, error) {
 	var ann model.SongAnnotation
 	cond, id := s.scope()
-	err := notFound(r.db.Where("song_id = ? AND "+cond, songID, id).First(&ann).Error)
+	err := notFound(r.db.WithContext(ctx).Where("song_id = ? AND "+cond, songID, id).First(&ann).Error)
 	if err != nil {
 		return nil, err
 	}
 	return &ann, nil
 }
 
-func (r *Repo) upsertAnnotation(songID uint, s subj, status *model.SongStatus, notes *string) error {
-	err := r.tryUpsertAnnotation(songID, s, status, notes)
+func (r *Repo) upsertAnnotation(ctx context.Context, songID uint, s subj, status *model.SongStatus, notes *string) error {
+	err := r.tryUpsertAnnotation(ctx, songID, s, status, notes)
 	if IsDuplicate(err) {
 		// Two first edits raced on the unique index; the row exists now, so
 		// a single retry takes the update path.
-		return r.tryUpsertAnnotation(songID, s, status, notes)
+		return r.tryUpsertAnnotation(ctx, songID, s, status, notes)
 	}
 	return err
 }
 
-func (r *Repo) tryUpsertAnnotation(songID uint, s subj, status *model.SongStatus, notes *string) error {
-	ann, err := r.annotationForSong(songID, s)
+func (r *Repo) tryUpsertAnnotation(ctx context.Context, songID uint, s subj, status *model.SongStatus, notes *string) error {
+	ann, err := r.annotationForSong(ctx, songID, s)
 	switch {
 	case err == nil:
 		// existing row
@@ -117,37 +118,37 @@ func (r *Repo) tryUpsertAnnotation(songID uint, s subj, status *model.SongStatus
 	if notes != nil {
 		ann.Notes = *notes
 	}
-	return r.db.Save(ann).Error
+	return r.db.WithContext(ctx).Save(ann).Error
 }
 
 // AnnotationForSongUser returns the user's annotation row, or
 // ErrNotFound when none exists yet.
-func (r *Repo) AnnotationForSongUser(songID, userID uint) (*model.SongAnnotation, error) {
-	return r.annotationForSong(songID, userSubj(userID))
+func (r *Repo) AnnotationForSongUser(ctx context.Context, songID, userID uint) (*model.SongAnnotation, error) {
+	return r.annotationForSong(ctx, songID, userSubj(userID))
 }
 
 // UpsertAnnotation lazily creates the user's annotation row and applies any
 // provided fields (nil pointers leave the existing value untouched).
-func (r *Repo) UpsertAnnotation(songID, userID uint, status *model.SongStatus, notes *string) error {
-	return r.upsertAnnotation(songID, userSubj(userID), status, notes)
+func (r *Repo) UpsertAnnotation(ctx context.Context, songID, userID uint, status *model.SongStatus, notes *string) error {
+	return r.upsertAnnotation(ctx, songID, userSubj(userID), status, notes)
 }
 
 // BandAnnotationForSong returns the band's annotation row, or
 // ErrNotFound when none exists yet.
-func (r *Repo) BandAnnotationForSong(songID, bandID uint) (*model.SongAnnotation, error) {
-	return r.annotationForSong(songID, bandSubj(bandID))
+func (r *Repo) BandAnnotationForSong(ctx context.Context, songID, bandID uint) (*model.SongAnnotation, error) {
+	return r.annotationForSong(ctx, songID, bandSubj(bandID))
 }
 
 // UpsertBandAnnotation lazily creates the band's annotation row and applies
 // any provided fields.
-func (r *Repo) UpsertBandAnnotation(songID, bandID uint, status *model.SongStatus, notes *string) error {
-	return r.upsertAnnotation(songID, bandSubj(bandID), status, notes)
+func (r *Repo) UpsertBandAnnotation(ctx context.Context, songID, bandID uint, status *model.SongStatus, notes *string) error {
+	return r.upsertAnnotation(ctx, songID, bandSubj(bandID), status, notes)
 }
 
 // CreateBandSong inserts a band-owned song.
-func (r *Repo) CreateBandSong(bandID uint, title, artist string) (*model.Song, error) {
+func (r *Repo) CreateBandSong(ctx context.Context, bandID uint, title, artist string) (*model.Song, error) {
 	song := &model.Song{Title: title, Artist: artist, OwnerBandID: &bandID}
-	if err := r.db.Create(song).Error; err != nil {
+	if err := r.db.WithContext(ctx).Create(song).Error; err != nil {
 		return nil, err
 	}
 	return song, nil
@@ -155,9 +156,9 @@ func (r *Repo) CreateBandSong(bandID uint, title, artist string) (*model.Song, e
 
 // SongsForBand returns a band's songs with the BAND's metadata layer and
 // rehearsal aggregates joined in.
-func (r *Repo) SongsForBand(bandID uint) ([]SongListItem, error) {
+func (r *Repo) SongsForBand(ctx context.Context, bandID uint) ([]SongListItem, error) {
 	items := []SongListItem{}
-	err := r.db.Table("songs").
+	err := r.db.WithContext(ctx).Table("songs").
 		Select(`songs.id, songs.title, songs.artist,
 			COALESCE(sa.status, 'not_learned') AS status,
 			COALESCE(pe.last_practiced_at, '') AS last_practiced_at,
@@ -178,9 +179,9 @@ func (r *Repo) SongsForBand(bandID uint) ([]SongListItem, error) {
 }
 
 // SongForBand returns a band-owned song.
-func (r *Repo) SongForBand(songID, bandID uint) (*model.Song, error) {
+func (r *Repo) SongForBand(ctx context.Context, songID, bandID uint) (*model.Song, error) {
 	var song model.Song
-	err := notFound(r.db.Where("id = ? AND owner_band_id = ?", songID, bandID).First(&song).Error)
+	err := notFound(r.db.WithContext(ctx).Where("id = ? AND owner_band_id = ?", songID, bandID).First(&song).Error)
 	if err != nil {
 		return nil, err
 	}
@@ -189,9 +190,9 @@ func (r *Repo) SongForBand(songID, bandID uint) (*model.Song, error) {
 
 // SongVisibleToUser returns a song the user can see: one they own, or one
 // owned by a band they belong to.
-func (r *Repo) SongVisibleToUser(songID, userID uint) (*model.Song, error) {
+func (r *Repo) SongVisibleToUser(ctx context.Context, songID, userID uint) (*model.Song, error) {
 	var song model.Song
-	err := notFound(r.db.
+	err := notFound(r.db.WithContext(ctx).
 		Where(`id = ? AND (owner_user_id = ? OR owner_band_id IN
 			(SELECT band_id FROM band_members WHERE user_id = ?))`,
 			songID, userID, userID).
@@ -204,11 +205,11 @@ func (r *Repo) SongVisibleToUser(songID, userID uint) (*model.Song, error) {
 
 // DeleteSong removes an owned song and everything attached to it
 // (annotations, resources, practice events, folder entries) atomically.
-func (r *Repo) DeleteSong(songID, userID uint) error {
-	if _, err := r.SongForUser(songID, userID); err != nil {
+func (r *Repo) DeleteSong(ctx context.Context, songID, userID uint) error {
+	if _, err := r.SongForUser(ctx, songID, userID); err != nil {
 		return fmt.Errorf("song not found: %w", err)
 	}
-	return r.db.Transaction(func(tx *gorm.DB) error {
+	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		return deleteSongRowsTx(tx, songID)
 	})
 }

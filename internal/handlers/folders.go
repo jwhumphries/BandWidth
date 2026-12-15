@@ -33,7 +33,7 @@ func (a *API) Folders(c *echo.Context) error {
 	if user == nil {
 		return echo.NewHTTPError(http.StatusInternalServerError, "user not in context")
 	}
-	folders, err := a.Repo.FoldersForUser(user.ID)
+	folders, err := a.Repo.FoldersForUser(c.Request().Context(), user.ID)
 	if err != nil {
 		return err
 	}
@@ -58,7 +58,7 @@ func (a *API) CreateFolder(c *echo.Context) error {
 	if req.Name == "" || len(req.Name) > maxTitleLen {
 		return echo.NewHTTPError(http.StatusBadRequest, "a folder name is required")
 	}
-	folder, err := a.Repo.CreateFolder(user.ID, req.Name)
+	folder, err := a.Repo.CreateFolder(c.Request().Context(), user.ID, req.Name)
 	if err != nil {
 		return err
 	}
@@ -83,7 +83,7 @@ func (a *API) UpdateFolder(c *echo.Context) error {
 	if req.Name == "" || len(req.Name) > maxTitleLen {
 		return echo.NewHTTPError(http.StatusBadRequest, "a folder name is required")
 	}
-	if err := a.Repo.RenameFolder(id, user.ID, req.Name); err != nil {
+	if err := a.Repo.RenameFolder(c.Request().Context(), id, user.ID, req.Name); err != nil {
 		return notFoundOr(err, "folder")
 	}
 	return c.NoContent(http.StatusNoContent)
@@ -99,7 +99,7 @@ func (a *API) DeleteFolder(c *echo.Context) error {
 	if err != nil {
 		return echo.NewHTTPError(http.StatusNotFound, "folder not found")
 	}
-	if err := a.Repo.DeleteFolder(id, user.ID); err != nil {
+	if err := a.Repo.DeleteFolder(c.Request().Context(), id, user.ID); err != nil {
 		return notFoundOr(err, "folder")
 	}
 	return c.NoContent(http.StatusNoContent)
@@ -119,7 +119,7 @@ func (a *API) ReorderFolders(c *echo.Context) error {
 	if err := c.Bind(&req); err != nil {
 		return echo.NewHTTPError(http.StatusBadRequest, "invalid request body")
 	}
-	if err := a.Repo.ReorderFolders(user.ID, req.FolderIDs); err != nil {
+	if err := a.Repo.ReorderFolders(c.Request().Context(), user.ID, req.FolderIDs); err != nil {
 		return badRequestOrErr(err, "one or more folders not found")
 	}
 	return c.NoContent(http.StatusNoContent)
@@ -152,7 +152,7 @@ func (a *API) SetFolderEntries(c *echo.Context) error {
 			songIDs = append(songIDs, sid)
 		}
 	}
-	if err := a.Repo.SetFolderEntries(id, user.ID, songIDs); err != nil {
+	if err := a.Repo.SetFolderEntries(c.Request().Context(), id, user.ID, songIDs); err != nil {
 		return badRequestOrErr(err, "folder or songs not found")
 	}
 	return c.NoContent(http.StatusNoContent)

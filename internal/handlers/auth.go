@@ -71,12 +71,12 @@ func (a *API) Signup(c *echo.Context) error {
 		return echo.NewHTTPError(http.StatusBadRequest, "a valid email address is required")
 	}
 	if !a.IsAdminEmail(req.Email) {
-		enabled, err := a.Repo.AccessPolicyEnabled()
+		enabled, err := a.Repo.AccessPolicyEnabled(c.Request().Context())
 		if err != nil {
 			return err
 		}
 		if enabled {
-			allowed, err := a.Repo.EmailAllowed(req.Email)
+			allowed, err := a.Repo.EmailAllowed(c.Request().Context(), req.Email)
 			if err != nil {
 				return err
 			}
@@ -90,7 +90,7 @@ func (a *API) Signup(c *echo.Context) error {
 	if err != nil {
 		return err
 	}
-	user, err := a.Repo.CreateUser(req.Username, req.Email, hash)
+	user, err := a.Repo.CreateUser(c.Request().Context(), req.Username, req.Email, hash)
 	if err != nil {
 		if repository.IsDuplicate(err) {
 			return echo.NewHTTPError(http.StatusConflict, "username or email already taken")
@@ -98,7 +98,7 @@ func (a *API) Signup(c *echo.Context) error {
 		return err
 	}
 
-	token, err := a.Repo.CreateSession(user.ID)
+	token, err := a.Repo.CreateSession(c.Request().Context(), user.ID)
 	if err != nil {
 		return err
 	}
@@ -119,7 +119,7 @@ func (a *API) Login(c *echo.Context) error {
 		return echo.NewHTTPError(http.StatusBadRequest, "invalid request body")
 	}
 
-	user, err := a.Repo.UserByLogin(strings.TrimSpace(req.Login))
+	user, err := a.Repo.UserByLogin(c.Request().Context(), strings.TrimSpace(req.Login))
 	if err != nil {
 		// Burn a comparable hash verification so unknown accounts are not
 		// distinguishable from wrong passwords by timing.
@@ -139,12 +139,12 @@ func (a *API) Login(c *echo.Context) error {
 		}
 		code := strings.ToUpper(strings.TrimSpace(req.TOTPCode))
 		if !auth.ValidateTOTP(code, user.TOTPSecret) &&
-			!a.Repo.ConsumeBackupCode(user.ID, code) {
+			!a.Repo.ConsumeBackupCode(c.Request().Context(), user.ID, code) {
 			return echo.NewHTTPError(http.StatusUnauthorized, "invalid two-factor code")
 		}
 	}
 
-	token, err := a.Repo.CreateSession(user.ID)
+	token, err := a.Repo.CreateSession(c.Request().Context(), user.ID)
 	if err != nil {
 		return err
 	}
@@ -155,7 +155,7 @@ func (a *API) Login(c *echo.Context) error {
 // Logout deletes the session and clears the cookie.
 func (a *API) Logout(c *echo.Context) error {
 	if cookie, err := c.Request().Cookie(auth.SessionCookieName); err == nil {
-		_ = a.Repo.DeleteSession(cookie.Value)
+		_ = a.Repo.DeleteSession(c.Request().Context(), cookie.Value)
 	}
 	a.clearSessionCookie(c)
 	return c.NoContent(http.StatusNoContent)

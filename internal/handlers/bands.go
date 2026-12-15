@@ -24,7 +24,7 @@ func (a *API) bandAccess(c *echo.Context, minRole model.BandRole) (uint, model.B
 	if err != nil {
 		return 0, "", echo.NewHTTPError(http.StatusNotFound, "band not found")
 	}
-	role, err := a.Repo.MemberRole(id, user.ID)
+	role, err := a.Repo.MemberRole(c.Request().Context(), id, user.ID)
 	if err != nil {
 		if errors.Is(err, repository.ErrNotFound) {
 			return 0, "", echo.NewHTTPError(http.StatusNotFound, "band not found")
@@ -43,7 +43,7 @@ func (a *API) Bands(c *echo.Context) error {
 	if user == nil {
 		return echo.NewHTTPError(http.StatusInternalServerError, "user not in context")
 	}
-	summaries, err := a.Repo.BandsForUser(user.ID)
+	summaries, err := a.Repo.BandsForUser(c.Request().Context(), user.ID)
 	if err != nil {
 		return err
 	}
@@ -68,7 +68,7 @@ func (a *API) CreateBand(c *echo.Context) error {
 	if req.Name == "" || len(req.Name) > maxTitleLen {
 		return echo.NewHTTPError(http.StatusBadRequest, "a band name is required")
 	}
-	band, err := a.Repo.CreateBand(user.ID, req.Name)
+	band, err := a.Repo.CreateBand(c.Request().Context(), user.ID, req.Name)
 	if err != nil {
 		return err
 	}
@@ -83,11 +83,11 @@ func (a *API) Band(c *echo.Context) error {
 	if err != nil {
 		return err
 	}
-	band, err := a.Repo.BandByID(id)
+	band, err := a.Repo.BandByID(c.Request().Context(), id)
 	if err != nil {
 		return notFoundOr(err, "band")
 	}
-	members, err := a.Repo.MembersForBand(id)
+	members, err := a.Repo.MembersForBand(c.Request().Context(), id)
 	if err != nil {
 		return err
 	}
@@ -114,7 +114,7 @@ func (a *API) RenameBand(c *echo.Context) error {
 	if req.Name == "" || len(req.Name) > maxTitleLen {
 		return echo.NewHTTPError(http.StatusBadRequest, "a band name is required")
 	}
-	if err := a.Repo.RenameBand(id, req.Name); err != nil {
+	if err := a.Repo.RenameBand(c.Request().Context(), id, req.Name); err != nil {
 		return err
 	}
 	return c.NoContent(http.StatusNoContent)
@@ -130,14 +130,14 @@ func (a *API) DeleteBand(c *echo.Context) error {
 	if user == nil {
 		return echo.NewHTTPError(http.StatusInternalServerError, "user not in context")
 	}
-	band, err := a.Repo.BandByID(id)
+	band, err := a.Repo.BandByID(c.Request().Context(), id)
 	if err != nil {
 		return notFoundOr(err, "band")
 	}
 	if band.CreatorID != user.ID {
 		return echo.NewHTTPError(http.StatusForbidden, "only the band creator can delete the band")
 	}
-	if err := a.Repo.DeleteBand(id); err != nil {
+	if err := a.Repo.DeleteBand(c.Request().Context(), id); err != nil {
 		return err
 	}
 	return c.NoContent(http.StatusNoContent)

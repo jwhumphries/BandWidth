@@ -56,7 +56,7 @@ func (a *API) CreateInvite(c *echo.Context) error {
 	}
 
 	if req.Link {
-		invite, token, err := a.Repo.CreateLinkInvite(bandID, role, user.ID)
+		invite, token, err := a.Repo.CreateLinkInvite(c.Request().Context(), bandID, role, user.ID)
 		if err != nil {
 			return err
 		}
@@ -69,14 +69,14 @@ func (a *API) CreateInvite(c *echo.Context) error {
 	if username == "" {
 		return echo.NewHTTPError(http.StatusBadRequest, "a username or email is required")
 	}
-	invitee, err := a.Repo.UserByLogin(username)
+	invitee, err := a.Repo.UserByLogin(c.Request().Context(), username)
 	if err != nil {
 		if errors.Is(err, repository.ErrNotFound) {
 			return echo.NewHTTPError(http.StatusNotFound, "no such user")
 		}
 		return err
 	}
-	invite, err := a.Repo.CreateDirectInvite(bandID, invitee.ID, role, user.ID)
+	invite, err := a.Repo.CreateDirectInvite(c.Request().Context(), bandID, invitee.ID, role, user.ID)
 	switch {
 	case errors.Is(err, repository.ErrAlreadyMember):
 		return echo.NewHTTPError(http.StatusConflict, "already a member")
@@ -96,7 +96,7 @@ func (a *API) BandInvites(c *echo.Context) error {
 	if err != nil {
 		return err
 	}
-	invites, err := a.Repo.InvitesForBand(bandID)
+	invites, err := a.Repo.InvitesForBand(c.Request().Context(), bandID)
 	if err != nil {
 		return err
 	}
@@ -113,7 +113,7 @@ func (a *API) RevokeInvite(c *echo.Context) error {
 	if err != nil {
 		return err
 	}
-	if err := a.Repo.RevokeInvite(id, bandID); err != nil {
+	if err := a.Repo.RevokeInvite(c.Request().Context(), id, bandID); err != nil {
 		return notFoundOr(err, "invite")
 	}
 	return c.NoContent(http.StatusNoContent)
@@ -125,7 +125,7 @@ func (a *API) MyInvites(c *echo.Context) error {
 	if user == nil {
 		return echo.NewHTTPError(http.StatusInternalServerError, "user not in context")
 	}
-	pending, err := a.Repo.PendingInvitesForUser(user.ID)
+	pending, err := a.Repo.PendingInvitesForUser(c.Request().Context(), user.ID)
 	if err != nil {
 		return err
 	}
@@ -142,7 +142,7 @@ func (a *API) AcceptInvite(c *echo.Context) error {
 	if err != nil {
 		return err
 	}
-	bandID, err := a.Repo.AcceptInvite(id, user.ID)
+	bandID, err := a.Repo.AcceptInvite(c.Request().Context(), id, user.ID)
 	if err != nil {
 		return notFoundOr(err, "invite")
 	}
@@ -159,7 +159,7 @@ func (a *API) DeclineInvite(c *echo.Context) error {
 	if err != nil {
 		return err
 	}
-	if err := a.Repo.DeclineInvite(id, user.ID); err != nil {
+	if err := a.Repo.DeclineInvite(c.Request().Context(), id, user.ID); err != nil {
 		return notFoundOr(err, "invite")
 	}
 	return c.NoContent(http.StatusNoContent)
@@ -180,7 +180,7 @@ func (a *API) JoinByLink(c *echo.Context) error {
 	if req.Token == "" {
 		return echo.NewHTTPError(http.StatusNotFound, "invite not found")
 	}
-	bandID, err := a.Repo.JoinByLink(req.Token, user.ID)
+	bandID, err := a.Repo.JoinByLink(c.Request().Context(), req.Token, user.ID)
 	if err != nil {
 		return notFoundOr(err, "invite")
 	}
@@ -195,7 +195,7 @@ func (a *API) PreviewInviteLink(c *echo.Context) error {
 	if token == "" {
 		return echo.NewHTTPError(http.StatusNotFound, "invite not found")
 	}
-	name, err := a.Repo.BandNameByLinkToken(token)
+	name, err := a.Repo.BandNameByLinkToken(c.Request().Context(), token)
 	if err != nil {
 		return notFoundOr(err, "invite")
 	}

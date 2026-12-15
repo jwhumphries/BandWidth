@@ -33,8 +33,8 @@ func TestBandSongInPersonalView(t *testing.T) {
 	band := createBandFor(t, e, alice, "The Quietones")
 	songID := createBandSongFor(t, e, alice, band, "Wonderwall")
 	// Give the band layer a status + a band resource.
-	_ = api.Repo.UpsertBandAnnotation(songID, band, ptrStatus(model.StatusNailed), ptrString("band notes"))
-	_, _ = api.Repo.CreateBandResource(songID, band, "https://example.com/band", "band tab")
+	_ = api.Repo.UpsertBandAnnotation(t.Context(), songID, band, ptrStatus(model.StatusNailed), ptrString("band notes"))
+	_, _ = api.Repo.CreateBandResource(t.Context(), songID, band, "https://example.com/band", "band tab")
 
 	// The band song appears in alice's personal library, tagged.
 	rec := jsonReq(e, http.MethodGet, "/api/songs", "", alice)
@@ -91,7 +91,7 @@ func TestBandSongInPersonalView(t *testing.T) {
 	}
 
 	// The band layer is unchanged by the member's personal edits.
-	bandAnn, _ := api.Repo.BandAnnotationForSong(songID, band)
+	bandAnn, _ := api.Repo.BandAnnotationForSong(t.Context(), songID, band)
 	if bandAnn.Status != model.StatusNailed {
 		t.Errorf("band status changed by member: %q", bandAnn.Status)
 	}

@@ -51,7 +51,7 @@ func TestUpdateMe(t *testing.T) {
 	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "alice2") {
 		t.Fatalf("update: %d %s", rec.Code, rec.Body.String())
 	}
-	user, err := api.Repo.UserByLogin("alice2")
+	user, err := api.Repo.UserByLogin(t.Context(), "alice2")
 	if err != nil || user.Email != "alice2@example.com" {
 		t.Fatalf("persisted user: %v, %v", user, err)
 	}

@@ -30,8 +30,8 @@ func TestMemberManagement(t *testing.T) {
 	bobID := mustUserID(t, api, "bob")
 	carolID := mustUserID(t, api, "carol")
 	aliceID := mustUserID(t, api, "alice")
-	_ = api.Repo.AddMember(band, bobID, model.RoleEditor)
-	_ = api.Repo.AddMember(band, carolID, model.RoleEditor)
+	_ = api.Repo.AddMember(t.Context(), band, bobID, model.RoleEditor)
+	_ = api.Repo.AddMember(t.Context(), band, carolID, model.RoleEditor)
 
 	memberPath := func(uid uint) string {
 		return fmt.Sprintf("/api/bands/%d/members/%d", band, uid)
@@ -42,7 +42,7 @@ func TestMemberManagement(t *testing.T) {
 	if rec.Code != http.StatusNoContent {
 		t.Fatalf("set role: %d %s", rec.Code, rec.Body.String())
 	}
-	role, _ := api.Repo.MemberRole(band, bobID)
+	role, _ := api.Repo.MemberRole(t.Context(), band, bobID)
 	if role != model.RoleViewer {
 		t.Errorf("role = %q", role)
 	}
@@ -71,7 +71,7 @@ func TestMemberManagement(t *testing.T) {
 	if rec := jsonReq(e, http.MethodDelete, memberPath(bobID), "", bob); rec.Code != http.StatusNoContent {
 		t.Fatalf("leave: %d", rec.Code)
 	}
-	if _, err := api.Repo.MemberRole(band, bobID); err == nil {
+	if _, err := api.Repo.MemberRole(t.Context(), band, bobID); err == nil {
 		t.Error("bob still a member after leaving")
 	}
 

@@ -1,6 +1,7 @@
 package repository
 
 import (
+	"context"
 	"time"
 
 	"gorm.io/gorm"
@@ -10,8 +11,8 @@ import (
 )
 
 // ReplaceBackupCodes deletes any existing codes and stores hashes of the new set.
-func (r *Repo) ReplaceBackupCodes(userID uint, codes []string) error {
-	return r.db.Transaction(func(tx *gorm.DB) error {
+func (r *Repo) ReplaceBackupCodes(ctx context.Context, userID uint, codes []string) error {
+	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		if err := tx.Where("user_id = ?", userID).
 			Delete(&model.BackupCode{}).Error; err != nil {
 			return err
@@ -27,8 +28,8 @@ func (r *Repo) ReplaceBackupCodes(userID uint, codes []string) error {
 }
 
 // ConsumeBackupCode marks an unused matching code as used, reporting success.
-func (r *Repo) ConsumeBackupCode(userID uint, code string) bool {
-	res := r.db.Model(&model.BackupCode{}).
+func (r *Repo) ConsumeBackupCode(ctx context.Context, userID uint, code string) bool {
+	res := r.db.WithContext(ctx).Model(&model.BackupCode{}).
 		Where("user_id = ? AND code_hash = ? AND used_at IS NULL",
 			userID, auth.HashToken(code)).
 		Update("used_at", time.Now())
@@ -36,6 +37,6 @@ func (r *Repo) ConsumeBackupCode(userID uint, code string) bool {
 }
 
 // DeleteBackupCodes removes all of a user's backup codes.
-func (r *Repo) DeleteBackupCodes(userID uint) error {
-	return r.db.Where("user_id = ?", userID).Delete(&model.BackupCode{}).Error
+func (r *Repo) DeleteBackupCodes(ctx context.Context, userID uint) error {
+	return r.db.WithContext(ctx).Where("user_id = ?", userID).Delete(&model.BackupCode{}).Error
 }

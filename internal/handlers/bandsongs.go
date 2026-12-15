@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"context"
 	"errors"
 	"net/http"
 	"strconv"
@@ -27,7 +28,7 @@ func (a *API) bandSongForRequest(c *echo.Context, bandID uint) (*model.Song, err
 	if err != nil {
 		return nil, err
 	}
-	song, err := a.Repo.SongForBand(sid, bandID)
+	song, err := a.Repo.SongForBand(c.Request().Context(), sid, bandID)
 	if err != nil {
 		return nil, notFoundOr(err, "song")
 	}
@@ -35,20 +36,20 @@ func (a *API) bandSongForRequest(c *echo.Context, bandID uint) (*model.Song, err
 }
 
 // bandSongDetailResponse builds the band-layer detail for one band song.
-func (a *API) bandSongDetailResponse(song *model.Song, bandID uint) (map[string]any, error) {
+func (a *API) bandSongDetailResponse(ctx context.Context, song *model.Song, bandID uint) (map[string]any, error) {
 	status := model.StatusNotLearned
 	notes := ""
-	if ann, err := a.Repo.BandAnnotationForSong(song.ID, bandID); err == nil {
+	if ann, err := a.Repo.BandAnnotationForSong(ctx, song.ID, bandID); err == nil {
 		status = ann.Status
 		notes = ann.Notes
 	} else if !errors.Is(err, repository.ErrNotFound) {
 		return nil, err
 	}
-	resources, err := a.Repo.ResourcesForSongBand(song.ID, bandID)
+	resources, err := a.Repo.ResourcesForSongBand(ctx, song.ID, bandID)
 	if err != nil {
 		return nil, err
 	}
-	last, count, err := a.Repo.BandPracticeStats(song.ID, bandID)
+	last, count, err := a.Repo.BandPracticeStats(ctx, song.ID, bandID)
 	if err != nil {
 		return nil, err
 	}
@@ -74,7 +75,7 @@ func (a *API) BandSongs(c *echo.Context) error {
 	if err != nil {
 		return err
 	}
-	items, err := a.Repo.SongsForBand(bandID)
+	items, err := a.Repo.SongsForBand(c.Request().Context(), bandID)
 	if err != nil {
 		return err
 	}
@@ -102,11 +103,11 @@ func (a *API) CreateBandSong(c *echo.Context) error {
 		return echo.NewHTTPError(http.StatusBadRequest,
 			"a title (at most 200 characters) is required")
 	}
-	song, err := a.Repo.CreateBandSong(bandID, req.Title, req.Artist)
+	song, err := a.Repo.CreateBandSong(c.Request().Context(), bandID, req.Title, req.Artist)
 	if err != nil {
 		return err
 	}
-	detail, err := a.bandSongDetailResponse(song, bandID)
+	detail, err := a.bandSongDetailResponse(c.Request().Context(), song, bandID)
 	if err != nil {
 		return err
 	}
@@ -123,7 +124,7 @@ func (a *API) BandSong(c *echo.Context) error {
 	if err != nil {
 		return err
 	}
-	detail, err := a.bandSongDetailResponse(song, bandID)
+	detail, err := a.bandSongDetailResponse(c.Request().Context(), song, bandID)
 	if err != nil {
 		return err
 	}
@@ -188,17 +189,17 @@ func (a *API) UpdateBandSong(c *echo.Context) error {
 		if stagedArtist != nil {
 			song.Artist = *stagedArtist
 		}
-		if err := a.Repo.SaveSong(song); err != nil {
+		if err := a.Repo.SaveSong(c.Request().Context(), song); err != nil {
 			return err
 		}
 	}
 	if status != nil || req.Notes != nil {
-		if err := a.Repo.UpsertBandAnnotation(song.ID, bandID, status, req.Notes); err != nil {
+		if err := a.Repo.UpsertBandAnnotation(c.Request().Context(), song.ID, bandID, status, req.Notes); err != nil {
 			return err
 		}
 	}
 
-	detail, err := a.bandSongDetailResponse(song, bandID)
+	detail, err := a.bandSongDetailResponse(c.Request().Context(), song, bandID)
 	if err != nil {
 		return err
 	}
@@ -216,7 +217,7 @@ func (a *API) DeleteBandSong(c *echo.Context) error {
 	if err != nil {
 		return err
 	}
-	if err := a.Repo.DeleteBandSong(song.ID, bandID); err != nil {
+	if err := a.Repo.DeleteBandSong(c.Request().Context(), song.ID, bandID); err != nil {
 		return err
 	}
 	return c.NoContent(http.StatusNoContent)

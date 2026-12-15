@@ -45,7 +45,7 @@ func (a *API) CreateResource(c *echo.Context) error {
 	if err != nil {
 		return err
 	}
-	if _, err := a.Repo.SongVisibleToUser(id, user.ID); err != nil {
+	if _, err := a.Repo.SongVisibleToUser(c.Request().Context(), id, user.ID); err != nil {
 		return notFoundOr(err, "song")
 	}
 	var req resourceRequest
@@ -62,7 +62,7 @@ func (a *API) CreateResource(c *echo.Context) error {
 			return echo.NewHTTPError(http.StatusBadRequest, "label too long")
 		}
 	}
-	res, err := a.Repo.CreateResource(id, user.ID, *req.URL, label)
+	res, err := a.Repo.CreateResource(c.Request().Context(), id, user.ID, *req.URL, label)
 	if err != nil {
 		return err
 	}
@@ -93,7 +93,7 @@ func (a *API) UpdateResource(c *echo.Context) error {
 	if req.Label != nil && len(*req.Label) > maxTitleLen {
 		return echo.NewHTTPError(http.StatusBadRequest, "label too long")
 	}
-	res, err := a.Repo.UpdateResource(rid, sid, user.ID, req.URL, req.Label)
+	res, err := a.Repo.UpdateResource(c.Request().Context(), rid, sid, user.ID, req.URL, req.Label)
 	if err != nil {
 		return notFoundOr(err, "resource")
 	}
@@ -114,7 +114,7 @@ func (a *API) DeleteResource(c *echo.Context) error {
 	if err != nil {
 		return err
 	}
-	if err := a.Repo.DeleteResource(rid, sid, user.ID); err != nil {
+	if err := a.Repo.DeleteResource(c.Request().Context(), rid, sid, user.ID); err != nil {
 		return notFoundOr(err, "resource")
 	}
 	return c.NoContent(http.StatusNoContent)

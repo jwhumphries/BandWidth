@@ -40,14 +40,14 @@ func (a *API) SetMemberRole(c *echo.Context) error {
 	if !role.Valid() {
 		return echo.NewHTTPError(http.StatusBadRequest, "invalid role")
 	}
-	band, err := a.Repo.BandByID(bandID)
+	band, err := a.Repo.BandByID(c.Request().Context(), bandID)
 	if err != nil {
 		return notFoundOr(err, "band")
 	}
 	if band.CreatorID == targetID {
 		return echo.NewHTTPError(http.StatusBadRequest, "the band creator is always an admin")
 	}
-	if err := a.Repo.SetMemberRole(bandID, targetID, role); err != nil {
+	if err := a.Repo.SetMemberRole(c.Request().Context(), bandID, targetID, role); err != nil {
 		return notFoundOr(err, "member")
 	}
 	return c.NoContent(http.StatusNoContent)
@@ -71,7 +71,7 @@ func (a *API) RemoveMember(c *echo.Context) error {
 	if targetID != user.ID && !role.AtLeast(model.RoleAdmin) {
 		return echo.NewHTTPError(http.StatusForbidden, "insufficient role")
 	}
-	band, err := a.Repo.BandByID(bandID)
+	band, err := a.Repo.BandByID(c.Request().Context(), bandID)
 	if err != nil {
 		return notFoundOr(err, "band")
 	}
@@ -79,7 +79,7 @@ func (a *API) RemoveMember(c *echo.Context) error {
 		return echo.NewHTTPError(http.StatusBadRequest,
 			"the creator cannot leave or be removed; delete the band instead")
 	}
-	if err := a.Repo.RemoveMember(bandID, targetID); err != nil {
+	if err := a.Repo.RemoveMember(c.Request().Context(), bandID, targetID); err != nil {
 		return notFoundOr(err, "member")
 	}
 	return c.NoContent(http.StatusNoContent)

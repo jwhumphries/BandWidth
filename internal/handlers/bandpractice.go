@@ -11,7 +11,7 @@ import (
 )
 
 func (a *API) bandRehearsalStatsResponse(c *echo.Context, songID, bandID uint) error {
-	last, count, err := a.Repo.BandPracticeStats(songID, bandID)
+	last, count, err := a.Repo.BandPracticeStats(c.Request().Context(), songID, bandID)
 	if err != nil {
 		return err
 	}
@@ -45,7 +45,7 @@ func (a *API) LogBandRehearsal(c *echo.Context) error {
 	if !validPracticeDate(req.Date) {
 		return echo.NewHTTPError(http.StatusBadRequest, "date must be YYYY-MM-DD and not in the future")
 	}
-	if err := a.Repo.LogBandPractice(song.ID, bandID, req.Date); err != nil {
+	if err := a.Repo.LogBandPractice(c.Request().Context(), song.ID, bandID, req.Date); err != nil {
 		return err
 	}
 	return a.bandRehearsalStatsResponse(c, song.ID, bandID)
@@ -65,7 +65,7 @@ func (a *API) DeleteBandRehearsal(c *echo.Context) error {
 	if !validPracticeDate(date) {
 		return echo.NewHTTPError(http.StatusBadRequest, "invalid date")
 	}
-	if err := a.Repo.DeleteBandPractice(song.ID, bandID, date); err != nil {
+	if err := a.Repo.DeleteBandPractice(c.Request().Context(), song.ID, bandID, date); err != nil {
 		return err
 	}
 	return a.bandRehearsalStatsResponse(c, song.ID, bandID)
@@ -99,7 +99,7 @@ func (a *API) CreateBandResource(c *echo.Context) error {
 			return echo.NewHTTPError(http.StatusBadRequest, "label too long")
 		}
 	}
-	res, err := a.Repo.CreateBandResource(song.ID, bandID, *req.URL, label)
+	res, err := a.Repo.CreateBandResource(c.Request().Context(), song.ID, bandID, *req.URL, label)
 	if err != nil {
 		return err
 	}
@@ -130,7 +130,7 @@ func (a *API) UpdateBandResource(c *echo.Context) error {
 	if req.Label != nil && len(*req.Label) > maxTitleLen {
 		return echo.NewHTTPError(http.StatusBadRequest, "label too long")
 	}
-	res, err := a.Repo.UpdateBandResource(rid, song.ID, bandID, req.URL, req.Label)
+	res, err := a.Repo.UpdateBandResource(c.Request().Context(), rid, song.ID, bandID, req.URL, req.Label)
 	if err != nil {
 		return notFoundOr(err, "resource")
 	}
@@ -151,7 +151,7 @@ func (a *API) DeleteBandResource(c *echo.Context) error {
 	if err != nil {
 		return err
 	}
-	if err := a.Repo.DeleteBandResource(rid, song.ID, bandID); err != nil {
+	if err := a.Repo.DeleteBandResource(c.Request().Context(), rid, song.ID, bandID); err != nil {
 		return notFoundOr(err, "resource")
 	}
 	return c.NoContent(http.StatusNoContent)
