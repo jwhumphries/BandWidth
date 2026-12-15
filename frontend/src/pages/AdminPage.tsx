@@ -1,6 +1,6 @@
 import {Mail, Plus, Shield, Trash2, Users} from 'lucide-react';
 import {useState} from 'react';
-import type {FormEvent} from 'react';
+import type {SubmitEvent} from 'react';
 import {ConfirmModal} from '../components/songs/ConfirmModal';
 import {
   useAccessPolicy,
@@ -212,7 +212,7 @@ function AdminAccessPolicyPanel() {
   const removeEmail = useRemoveAllowedEmail();
   const [email, setEmail] = useState('');
 
-  const submitEmail = (e: FormEvent) => {
+  const submitEmail = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!email.trim()) return;
     addEmail.mutate({email: email.trim()}, {onSuccess: () => setEmail('')});

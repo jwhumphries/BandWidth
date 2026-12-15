@@ -1,6 +1,6 @@
 import {FolderTree, Link2, Repeat} from 'lucide-react';
 import {useEffect, useState} from 'react';
-import type {FormEvent} from 'react';
+import type {SubmitEvent} from 'react';
 import {Link, useNavigate, useParams} from 'react-router';
 import {BandFolderPicker} from '../components/bands/BandFolderPicker';
 import {DatePicker} from '../components/DatePicker';
@@ -74,14 +74,14 @@ export function BandSongPage() {
 
   const canEdit = band ? band.myRole !== 'viewer' : false;
 
-  const save = (e: FormEvent) => {
+  const save = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     updateSong.mutate(
       {title, artist, notes},
       {onSuccess: () => setDirty(false)},
     );
   };
-  const addResource = (e: FormEvent) => {
+  const addResource = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     createResource.mutate(
       {url: resUrl, label: resLabel},

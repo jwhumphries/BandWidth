@@ -1,12 +1,12 @@
 import {useState} from 'react';
-import type {FormEvent} from 'react';
+import type {SubmitEvent} from 'react';
 import {useTwoFactorDisable} from '../../api/auth';
 
 export function DisableTwoFactor() {
   const disable = useTwoFactorDisable();
   const [code, setCode] = useState('');
 
-  const submit = (e: FormEvent) => {
+  const submit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     disable.mutate({code});
   };

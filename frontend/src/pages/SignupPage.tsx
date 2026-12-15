@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import type {FormEvent} from 'react';
+import type {SubmitEvent} from 'react';
 import {Link, useNavigate, useSearchParams} from 'react-router';
 import {useSignup} from '../api/auth';
 import {Logo} from '../components/Logo';
@@ -16,7 +16,7 @@ export function SignupPage() {
     redirect === '/' ? '' : `?redirect=${encodeURIComponent(redirect)}`;
   const signup = useSignup();
 
-  const submit = (e: FormEvent) => {
+  const submit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     signup.mutate(
       {username, email, password},

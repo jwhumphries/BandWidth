@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import type {FormEvent} from 'react';
+import type {SubmitEvent} from 'react';
 import {
   useBandInvites,
   useCreateInvite,
@@ -15,7 +15,7 @@ export function InviteManager({bandId}: {bandId: number}) {
   const [role, setRole] = useState<BandRole>('editor');
   const [linkURL, setLinkURL] = useState<string | null>(null);
 
-  const inviteUser = (e: FormEvent) => {
+  const inviteUser = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!username.trim()) return;
     createInvite.mutate(

@@ -2,7 +2,7 @@ import {useSortable} from '@dnd-kit/sortable';
 import {CSS} from '@dnd-kit/utilities';
 import {GripVertical, Pencil, X} from 'lucide-react';
 import {useState, useRef} from 'react';
-import type {FormEvent} from 'react';
+import type {SubmitEvent} from 'react';
 import type {Folder} from '../../api/types';
 
 export function SortableFolderRow({
@@ -26,8 +26,7 @@ export function SortableFolderRow({
   const [name, setName] = useState(folder.name);
   const submitted = useRef(false);
 
-  const submitRename = (e: FormEvent) => {
-    e.preventDefault();
+  const commitRename = () => {
     if (submitted.current) {
       return;
     }
@@ -36,6 +35,11 @@ export function SortableFolderRow({
       onRename(name.trim());
     }
     setEditing(false);
+  };
+
+  const submitRename = (e: SubmitEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    commitRename();
   };
 
   return (
@@ -63,7 +67,7 @@ export function SortableFolderRow({
             value={name}
             onChange={e => setName(e.target.value)}
             autoFocus
-            onBlur={submitRename}
+            onBlur={commitRename}
           />
         </form>
       ) : (

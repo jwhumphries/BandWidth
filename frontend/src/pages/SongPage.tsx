@@ -1,6 +1,6 @@
 import {ArrowLeft, FolderTree, Link2, Repeat, Trash2} from 'lucide-react';
 import {useEffect, useState} from 'react';
-import type {FormEvent} from 'react';
+import type {SubmitEvent} from 'react';
 import {Link, useNavigate, useParams} from 'react-router';
 import {DatePicker} from '../components/DatePicker';
 import {FolderPicker} from '../components/folders/FolderPicker';
@@ -72,7 +72,7 @@ export function SongPage() {
 
   const isBandSong = song.band !== undefined;
 
-  const save = (e: FormEvent) => {
+  const save = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     // A band song's title/artist are band-owned; sending them (even
     // unchanged) makes the server reject the whole update with 403.

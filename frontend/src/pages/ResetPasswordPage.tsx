@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import type {FormEvent} from 'react';
+import type {SubmitEvent} from 'react';
 import {Link, useSearchParams} from 'react-router';
 import {useConfirmPasswordReset} from '../api/auth';
 
@@ -9,7 +9,7 @@ export function ResetPasswordPage() {
   const confirm = useConfirmPasswordReset();
   const [newPassword, setNewPassword] = useState('');
 
-  const submit = (e: FormEvent) => {
+  const submit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     confirm.mutate({token, newPassword});
   };

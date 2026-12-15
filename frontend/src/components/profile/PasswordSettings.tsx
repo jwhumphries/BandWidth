@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import type {FormEvent} from 'react';
+import type {SubmitEvent} from 'react';
 import {useChangePassword} from '../../api/auth';
 
 export function PasswordSettings() {
@@ -8,7 +8,7 @@ export function PasswordSettings() {
   const [newPassword, setNewPassword] = useState('');
   const [saved, setSaved] = useState(false);
 
-  const submit = (e: FormEvent) => {
+  const submit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSaved(false);
     changePassword.mutate(

@@ -3,7 +3,7 @@ import type {DragEndEvent} from '@dnd-kit/core';
 import {SortableContext, verticalListSortingStrategy} from '@dnd-kit/sortable';
 import {ListMusic, Plus} from 'lucide-react';
 import {useState} from 'react';
-import type {FormEvent} from 'react';
+import type {SubmitEvent} from 'react';
 import {SortableFolderRow} from './SortableFolderRow';
 import {ConfirmModal} from '../songs/ConfirmModal';
 import type {Folder} from '../../api/types';
@@ -39,7 +39,7 @@ export function FolderSidebarView({
   const [newName, setNewName] = useState('');
   const [deleting, setDeleting] = useState<Folder | null>(null);
 
-  const create = (e: FormEvent) => {
+  const create = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     const name = newName.trim();
     if (!name) return;

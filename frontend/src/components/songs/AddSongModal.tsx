@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import type {FormEvent} from 'react';
+import type {SubmitEvent} from 'react';
 import {useCreateSong} from '../../api/songs';
 
 export function AddSongModal({
@@ -13,7 +13,7 @@ export function AddSongModal({
   const [title, setTitle] = useState('');
   const [artist, setArtist] = useState('');
 
-  const submit = (e: FormEvent) => {
+  const submit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     createSong.mutate(
       {title, artist},

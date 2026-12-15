@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import type {FormEvent} from 'react';
+import type {SubmitEvent} from 'react';
 import {useNavigate} from 'react-router';
 import {ConfirmModal} from '../songs/ConfirmModal';
 import {useDeleteBand, useRenameBand} from '../../api/bands';
@@ -18,7 +18,7 @@ export function BandSettings({band}: {band: BandDetail}) {
   const [confirming, setConfirming] = useState(false);
   const isCreator = me?.id === band.creatorId;
 
-  const rename = (e: FormEvent) => {
+  const rename = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (name.trim()) {
       renameBand.mutate({name: name.trim()});

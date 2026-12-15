@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import type {FormEvent} from 'react';
+import type {SubmitEvent} from 'react';
 import {useCreateResource, useDeleteResource} from '../../api/songs';
 import type {Resource} from '../../api/types';
 
@@ -15,7 +15,7 @@ export function ResourceList({
   const [url, setUrl] = useState('');
   const [label, setLabel] = useState('');
 
-  const submit = (e: FormEvent) => {
+  const submit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     createResource.mutate(
       {url, label},

@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import type {FormEvent} from 'react';
+import type {SubmitEvent} from 'react';
 import {useMe, useUpdateMe} from '../../api/auth';
 
 export function AccountSettings() {
@@ -17,7 +17,7 @@ export function AccountSettings() {
     }
   }, [user, dirty]);
 
-  const submit = (e: FormEvent) => {
+  const submit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSaved(false);
     updateMe.mutate(

@@ -1,6 +1,6 @@
 import {ChevronRight, Plus, Users} from 'lucide-react';
 import {useState} from 'react';
-import type {FormEvent} from 'react';
+import type {SubmitEvent} from 'react';
 import {Link} from 'react-router';
 import {useBands, useCreateBand} from '../api/bands';
 import {
@@ -17,7 +17,7 @@ export function BandsPage() {
   const declineInvite = useDeclineInvite();
   const [name, setName] = useState('');
 
-  const create = (e: FormEvent) => {
+  const create = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!name.trim()) return;
     createBand.mutate({name: name.trim()}, {onSuccess: () => setName('')});

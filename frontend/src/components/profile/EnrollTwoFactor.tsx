@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import type {FormEvent} from 'react';
+import type {SubmitEvent} from 'react';
 import QRCode from 'qrcode';
 import {useTwoFactorSetup, useTwoFactorVerify} from '../../api/auth';
 
@@ -21,7 +21,7 @@ export function EnrollTwoFactor({
     }
   }, [setup.data]);
 
-  const submit = (e: FormEvent) => {
+  const submit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     verify.mutate({code}, {onSuccess: data => onEnrolled(data.backupCodes)});
   };

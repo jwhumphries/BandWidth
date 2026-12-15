@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import type {FormEvent} from 'react';
+import type {SubmitEvent} from 'react';
 import {useCreateBandSong} from '../../api/bandsongs';
 
 export function AddBandSongModal({
@@ -15,7 +15,7 @@ export function AddBandSongModal({
   const [title, setTitle] = useState('');
   const [artist, setArtist] = useState('');
 
-  const submit = (e: FormEvent) => {
+  const submit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     createSong.mutate(
       {title, artist},

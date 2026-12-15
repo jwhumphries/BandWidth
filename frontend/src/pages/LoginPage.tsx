@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import type {FormEvent} from 'react';
+import type {SubmitEvent} from 'react';
 import {Link, useNavigate, useSearchParams} from 'react-router';
 import {useAuthFeatures, useLogin} from '../api/auth';
 import {Logo} from '../components/Logo';
@@ -18,7 +18,7 @@ export function LoginPage() {
   const loginMutation = useLogin();
   const {data: features} = useAuthFeatures();
 
-  const submit = (e: FormEvent) => {
+  const submit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     loginMutation.mutate(
       {login, password, ...(totpCode ? {totpCode} : {})},
