@@ -1,7 +1,9 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
@@ -113,6 +115,42 @@ func TestUnknownAPIPathIsJSON404(t *testing.T) {
 		}
 		if body := strings.TrimSpace(rec.Body.String()); body != `{"message":"Not Found"}` {
 			t.Fatalf("%s /api/x body = %s, want {\"message\":\"Not Found\"}", method, body)
+		}
+	}
+}
+
+func TestServerErrorIsLoggedWithCause(t *testing.T) {
+	repo, err := repository.Open(":memory:")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := repo.Close(); err != nil {
+			t.Errorf("closing test repo: %v", err)
+		}
+	})
+	logs := &bytes.Buffer{}
+	e, err := newEcho(slog.New(slog.NewJSONHandler(logs, nil)), &handlers.API{Repo: repo, Mailer: mail.Disabled{}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	e.GET("/boom", func(*echo.Context) error { return errors.New("disk on fire") })
+
+	rec := do(e, http.MethodGet, "/boom", "", nil)
+
+	if rec.Code != http.StatusInternalServerError {
+		t.Fatalf("status = %d, want 500", rec.Code)
+	}
+	if body := strings.TrimSpace(rec.Body.String()); body != `{"message":"Internal Server Error"}` {
+		t.Fatalf("body = %s, want the generic 500 message", body)
+	}
+	for _, want := range []string{
+		`"msg":"request failed","error":"disk on fire"`,
+		`"msg":"request","method":"GET","path":"/boom","status":500`,
+		`"error":"disk on fire"}`,
+	} {
+		if !strings.Contains(logs.String(), want) {
+			t.Fatalf("logs = %s, want them to contain %s", logs, want)
 		}
 	}
 }

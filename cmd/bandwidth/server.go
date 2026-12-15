@@ -115,6 +115,7 @@ const maxBodyBytes = 64 * 1024
 
 func newEcho(logger *slog.Logger, api *handlers.API) (*echo.Echo, error) {
 	e := echo.New()
+	e.HTTPErrorHandler = handlers.ErrorHandler(logger, redactPath)
 	// fly.io's edge proxy appends the real client IP to X-Forwarded-For;
 	// the default legacy extractor trusts the leftmost (spoofable) entry.
 	e.IPExtractor = echo.ExtractIPFromXFFHeader()
@@ -300,12 +301,16 @@ func requestLogger(logger *slog.Logger) echo.MiddlewareFunc {
 			start := time.Now()
 			err := next(c)
 			_, status := echo.ResolveResponseStatus(c.Response(), err)
-			logger.Info("request",
+			attrs := []any{
 				"method", method,
 				"path", path,
 				"status", status,
 				"duration", time.Since(start).String(),
-			)
+			}
+			if err != nil {
+				attrs = append(attrs, "error", err)
+			}
+			logger.Info("request", attrs...)
 			return err
 		}
 	}
