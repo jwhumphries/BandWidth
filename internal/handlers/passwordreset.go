@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"context"
 	"fmt"
 	"net/http"
 	"strings"
@@ -68,11 +69,14 @@ func (a *API) ConfirmPasswordReset(c *echo.Context) error {
 	// The token is consumed before the password write; if hashing or saving
 	// fails the token is burned and the user re-requests a link. Accepted
 	// trade-off to keep single-use enforcement atomic.
-	userID, err := a.Repo.ConsumePasswordReset(c.Request().Context(), req.Token)
+	ctx := c.Request().Context()
+	userID, err := a.Repo.ConsumePasswordReset(ctx, req.Token)
 	if err != nil {
 		return echo.NewHTTPError(http.StatusBadRequest, "invalid or expired reset token")
 	}
-	user, err := a.Repo.UserByID(c.Request().Context(), userID)
+	// The token is gone; a client disconnect must not abandon the password write.
+	ctx = context.WithoutCancel(ctx)
+	user, err := a.Repo.UserByID(ctx, userID)
 	if err != nil {
 		return err
 	}
@@ -81,10 +85,10 @@ func (a *API) ConfirmPasswordReset(c *echo.Context) error {
 		return err
 	}
 	user.PasswordHash = hash
-	if err := a.Repo.SaveUser(c.Request().Context(), user); err != nil {
+	if err := a.Repo.SaveUser(ctx, user); err != nil {
 		return err
 	}
-	if err := a.Repo.DeleteUserSessions(c.Request().Context(), user.ID); err != nil {
+	if err := a.Repo.DeleteUserSessions(ctx, user.ID); err != nil {
 		return err
 	}
 	return c.NoContent(http.StatusNoContent)
