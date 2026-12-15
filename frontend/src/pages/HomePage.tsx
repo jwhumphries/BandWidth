@@ -96,7 +96,8 @@ export function HomePage() {
               onChange={e => setSearch(e.target.value)}
             />
           </label>
-          <button type="button"
+          <button
+            type="button"
             className="btn btn-primary gap-1.5"
             onClick={() => setAdding(true)}
           >
@@ -113,7 +114,8 @@ export function HomePage() {
                 <p className="text-base-content/80 font-medium">
                   Your library is empty
                 </p>
-                <button type="button"
+                <button
+                  type="button"
                   className="btn btn-primary btn-sm gap-1.5"
                   onClick={() => setAdding(true)}
                 >
@@ -146,7 +148,8 @@ export function HomePage() {
           <div className="toast toast-center">
             <div role="status" className="alert alert-success">
               <span>Practiced &quot;{undo.title}&quot;</span>
-              <button type="button"
+              <button
+                type="button"
                 className="btn btn-ghost btn-sm"
                 onClick={() => {
                   undoPractice.mutate(

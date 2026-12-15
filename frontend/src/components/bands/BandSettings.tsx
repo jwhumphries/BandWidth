@@ -50,7 +50,8 @@ export function BandSettings({band}: {band: BandDetail}) {
         )}
         {isCreator && (
           <div className="card-actions">
-            <button type="button"
+            <button
+              type="button"
               className="btn btn-error btn-outline"
               onClick={() => setConfirming(true)}
             >

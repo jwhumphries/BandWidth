@@ -17,10 +17,7 @@ function mockFetch(loggedIn: boolean) {
       .fn()
       .mockImplementation((input: RequestInfo | URL, init?: RequestInit) => {
         const url = String(input);
-        if (
-          url.includes('/api/invites/link/') &&
-          init?.method === undefined
-        ) {
+        if (url.includes('/api/invites/link/') && init?.method === undefined) {
           return Promise.resolve(json(200, {bandName: 'The Quietones'}));
         }
         if (url.endsWith('/api/me')) {

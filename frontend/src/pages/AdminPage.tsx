@@ -22,7 +22,8 @@ export function AdminPage() {
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
       <h1 className="font-display text-3xl font-bold tracking-tight">Admin</h1>
       <div role="tablist" className="tabs tabs-boxed w-fit">
-        <button type="button"
+        <button
+          type="button"
           id="admin-tab-users"
           role="tab"
           aria-selected={tab === 'users'}
@@ -32,7 +33,8 @@ export function AdminPage() {
         >
           Users
         </button>
-        <button type="button"
+        <button
+          type="button"
           id="admin-tab-bands"
           role="tab"
           aria-selected={tab === 'bands'}
@@ -42,7 +44,8 @@ export function AdminPage() {
         >
           Bands
         </button>
-        <button type="button"
+        <button
+          type="button"
           id="admin-tab-access"
           role="tab"
           aria-selected={tab === 'access'}
@@ -111,7 +114,8 @@ function AdminUsersPanel() {
               <span className="text-base-content/55 truncate text-sm">
                 {u.email}
               </span>
-              <button type="button"
+              <button
+                type="button"
                 className="btn btn-error btn-outline btn-sm gap-1.5"
                 aria-label={`Delete ${u.username}`}
                 onClick={() => setTarget({id: u.id, username: u.username})}
@@ -174,7 +178,8 @@ function AdminBandsPanel() {
               <span className="text-base-content/55 font-mono text-xs">
                 {b.memberCount} {b.memberCount === 1 ? 'member' : 'members'}
               </span>
-              <button type="button"
+              <button
+                type="button"
                 className="btn btn-error btn-outline btn-sm gap-1.5"
                 aria-label={`Delete ${b.name}`}
                 onClick={() => setTarget({id: b.id, name: b.name})}
@@ -242,7 +247,8 @@ function AdminAccessPolicyPanel() {
           >
             <Mail className="text-base-content/40 size-4" />
             <span className="min-w-0 flex-1 truncate">{entry.email}</span>
-            <button type="button"
+            <button
+              type="button"
               className="btn btn-ghost btn-sm btn-square"
               aria-label={`Remove ${entry.email}`}
               onClick={() => removeEmail.mutate(entry.id)}
@@ -261,7 +267,8 @@ function AdminAccessPolicyPanel() {
           value={email}
           onChange={e => setEmail(e.target.value)}
         />
-        <button type="submit"
+        <button
+          type="submit"
           className="btn btn-primary gap-1.5"
           disabled={addEmail.isPending}
         >

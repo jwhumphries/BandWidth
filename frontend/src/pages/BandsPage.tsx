@@ -3,11 +3,7 @@ import {useState} from 'react';
 import type {SubmitEvent} from 'react';
 import {Link} from 'react-router';
 import {useBands, useCreateBand} from '../api/bands';
-import {
-  useAcceptInvite,
-  useDeclineInvite,
-  useMyInvites,
-} from '../api/invites';
+import {useAcceptInvite, useDeclineInvite, useMyInvites} from '../api/invites';
 
 export function BandsPage() {
   const {data: bands = []} = useBands();
@@ -38,13 +34,15 @@ export function BandsPage() {
                     {invite.bandName}{' '}
                     <span className="badge badge-ghost">{invite.role}</span>
                   </span>
-                  <button type="button"
+                  <button
+                    type="button"
                     className="btn btn-primary btn-sm"
                     onClick={() => acceptInvite.mutate(invite.id)}
                   >
                     Accept
                   </button>
-                  <button type="button"
+                  <button
+                    type="button"
                     className="btn btn-ghost btn-sm"
                     onClick={() => declineInvite.mutate(invite.id)}
                   >
@@ -102,7 +100,8 @@ export function BandsPage() {
           value={name}
           onChange={e => setName(e.target.value)}
         />
-        <button type="submit"
+        <button
+          type="submit"
           className="btn btn-primary gap-1.5"
           disabled={createBand.isPending}
         >

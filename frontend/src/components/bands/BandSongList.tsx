@@ -70,7 +70,8 @@ export function BandSongList({
       <div className="flex items-center justify-between">
         <h2 className="font-display text-xl font-bold tracking-tight">Songs</h2>
         {canEdit && (
-          <button type="button"
+          <button
+            type="button"
             className="btn btn-primary btn-sm gap-1.5"
             onClick={() => setAdding(true)}
           >
@@ -109,7 +110,8 @@ export function BandSongList({
         <div className="toast toast-center">
           <div role="status" className="alert alert-success">
             <span>Rehearsed &quot;{undo.title}&quot;</span>
-            <button type="button"
+            <button
+              type="button"
               className="btn btn-ghost btn-sm"
               onClick={() => {
                 undoRehearsal.mutate(

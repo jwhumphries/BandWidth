@@ -155,7 +155,11 @@ export function SongPage() {
             </div>
           )}
           <div className="card-actions justify-end">
-            <button type="submit" className="btn btn-primary" disabled={updateSong.isPending}>
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={updateSong.isPending}
+            >
               Save
             </button>
           </div>
@@ -175,7 +179,8 @@ export function SongPage() {
             {song.lastPracticedAt && <> · last on {song.lastPracticedAt}</>}
           </p>
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button"
+            <button
+              type="button"
               className="btn btn-outline"
               onClick={() => logPractice.mutate({id, date: localToday()})}
             >
@@ -186,7 +191,8 @@ export function SongPage() {
               onChange={setBackfill}
               aria-label="Backfill date"
             />
-            <button type="button"
+            <button
+              type="button"
               className="btn btn-ghost"
               disabled={!backfill}
               onClick={() =>
@@ -234,7 +240,8 @@ export function SongPage() {
               Danger zone
             </h2>
             <div className="card-actions">
-              <button type="button"
+              <button
+                type="button"
                 className="btn btn-error btn-outline gap-1.5"
                 onClick={() => setConfirming(true)}
               >

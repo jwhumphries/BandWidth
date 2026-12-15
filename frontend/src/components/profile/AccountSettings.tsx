@@ -70,7 +70,11 @@ export function AccountSettings() {
           </div>
         )}
         <div className="card-actions justify-end">
-          <button type="submit" className="btn btn-primary" disabled={updateMe.isPending}>
+          <button
+            type="submit"
+            className="btn btn-primary"
+            disabled={updateMe.isPending}
+          >
             Save
           </button>
         </div>

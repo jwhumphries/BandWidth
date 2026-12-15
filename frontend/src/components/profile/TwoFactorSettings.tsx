@@ -23,7 +23,11 @@ export function TwoFactorSettings() {
             {backupCodes.join('\n')}
           </pre>
           <div className="card-actions justify-end">
-            <button type="button" className="btn" onClick={() => setBackupCodes(null)}>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => setBackupCodes(null)}
+            >
               I saved them
             </button>
           </div>

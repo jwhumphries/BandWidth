@@ -60,7 +60,8 @@ export function FolderSidebarView({
 
   return (
     <aside className="border-base-300/60 bg-base-100 h-fit w-full rounded-box border p-3 sm:w-60 sm:shrink-0">
-      <button type="button"
+      <button
+        type="button"
         className={`flex w-full items-center gap-2 rounded-field px-2 py-1.5 text-sm font-semibold transition-colors ${
           selectedId === null
             ? 'bg-base-300 text-base-content'
@@ -102,7 +103,8 @@ export function FolderSidebarView({
             value={newName}
             onChange={e => setNewName(e.target.value)}
           />
-          <button type="submit"
+          <button
+            type="submit"
             className="btn btn-sm btn-square btn-primary"
             aria-label="Create"
             disabled={creating}

@@ -101,7 +101,8 @@ export function LoginPage() {
                 {error}
               </div>
             )}
-            <button type="submit"
+            <button
+              type="submit"
               className="btn btn-primary mt-4"
               disabled={loginMutation.isPending}
             >

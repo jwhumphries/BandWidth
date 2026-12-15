@@ -55,7 +55,8 @@ export function ResourceList({
                 r.url
               )}
             </a>
-            <button type="button"
+            <button
+              type="button"
               className="btn btn-ghost btn-xs"
               aria-label={`Remove ${r.label || r.url}`}
               onClick={() => deleteResource.mutate(r.id)}
@@ -79,7 +80,11 @@ export function ResourceList({
           value={label}
           onChange={e => setLabel(e.target.value)}
         />
-        <button type="submit" className="btn btn-sm" disabled={createResource.isPending}>
+        <button
+          type="submit"
+          className="btn btn-sm"
+          disabled={createResource.isPending}
+        >
           Add link
         </button>
       </form>

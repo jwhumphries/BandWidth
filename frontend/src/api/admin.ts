@@ -1,5 +1,5 @@
 import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
-import type { ApiError} from './client';
+import type {ApiError} from './client';
 import {api} from './client';
 import type {AccessPolicy, AdminBand, AdminUser} from './types';
 

@@ -60,7 +60,11 @@ export function AddSongModal({
             <button type="button" className="btn" onClick={onClose}>
               Cancel
             </button>
-            <button type="submit" className="btn btn-primary" disabled={createSong.isPending}>
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={createSong.isPending}
+            >
               Add
             </button>
           </div>

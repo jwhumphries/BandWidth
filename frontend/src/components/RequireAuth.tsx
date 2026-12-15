@@ -30,7 +30,11 @@ export function RequireAuth() {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-4">
         <p>Could not reach the server.</p>
-        <button type="button" className="btn btn-primary" onClick={() => void refetch()}>
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={() => void refetch()}
+        >
           Retry
         </button>
       </div>

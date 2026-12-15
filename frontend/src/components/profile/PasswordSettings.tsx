@@ -71,7 +71,8 @@ export function PasswordSettings() {
           </div>
         )}
         <div className="card-actions justify-end">
-          <button type="submit"
+          <button
+            type="submit"
             className="btn btn-primary"
             disabled={changePassword.isPending}
           >

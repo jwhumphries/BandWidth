@@ -12,7 +12,8 @@ function LeaveButton({band}: {band: BandSummary}) {
 
   return (
     <>
-      <button type="button"
+      <button
+        type="button"
         className="btn btn-ghost btn-xs"
         onClick={() => setConfirming(true)}
       >
