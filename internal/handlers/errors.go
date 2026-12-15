@@ -6,6 +6,8 @@ import (
 	"net/http"
 
 	"github.com/labstack/echo/v5"
+
+	"github.com/jwhumphries/bandwidth/internal/repository"
 )
 
 // ErrorHandler maps errors to JSON {"message": ...} responses and logs
@@ -37,6 +39,9 @@ func ErrorHandler(logger *slog.Logger, redactPath func(string) string) echo.HTTP
 }
 
 func status(err error) (int, string) {
+	if errors.Is(err, repository.ErrNotFound) {
+		return http.StatusNotFound, http.StatusText(http.StatusNotFound)
+	}
 	var he *echo.HTTPError
 	if errors.As(err, &he) && he.Code != 0 {
 		if he.Message != "" {
