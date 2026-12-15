@@ -43,3 +43,37 @@ func TestSPA(t *testing.T) {
 		})
 	}
 }
+
+func TestSPAAnswersHead(t *testing.T) {
+	e := echo.New()
+	RegisterSPA(e, fstest.MapFS{"index.html": {Data: []byte("<html>app shell</html>")}})
+
+	for _, method := range []string{http.MethodGet, http.MethodHead} {
+		rec := httptest.NewRecorder()
+		e.ServeHTTP(rec, httptest.NewRequest(method, "/some/spa/route", nil))
+
+		if rec.Code != http.StatusOK {
+			t.Fatalf("%s /some/spa/route status = %d, want 200", method, rec.Code)
+		}
+		if ct := rec.Header().Get(echo.HeaderContentType); !strings.HasPrefix(ct, echo.MIMETextHTML) {
+			t.Fatalf("%s /some/spa/route Content-Type = %q, want HTML", method, ct)
+		}
+	}
+}
+
+func TestSPALeavesUnknownAPIPathsAs404(t *testing.T) {
+	e := echo.New()
+	RegisterSPA(e, fstest.MapFS{"index.html": {Data: []byte("<html>app shell</html>")}})
+
+	for _, path := range []string{"/api", "/api/x", "/api/x/y"} {
+		rec := httptest.NewRecorder()
+		e.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
+
+		if rec.Code != http.StatusNotFound {
+			t.Fatalf("GET %s status = %d, want 404", path, rec.Code)
+		}
+		if ct := rec.Header().Get(echo.HeaderContentType); !strings.HasPrefix(ct, echo.MIMEApplicationJSON) {
+			t.Fatalf("GET %s Content-Type = %q, want JSON", path, ct)
+		}
+	}
+}

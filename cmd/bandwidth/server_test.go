@@ -99,6 +99,24 @@ func TestSignupLoginMeFlow(t *testing.T) {
 	}
 }
 
+func TestUnknownAPIPathIsJSON404(t *testing.T) {
+	e := testServer(t)
+
+	for _, method := range []string{http.MethodGet, http.MethodPost} {
+		rec := do(e, method, "/api/x", "", nil)
+
+		if rec.Code != http.StatusNotFound {
+			t.Fatalf("%s /api/x status = %d, want 404", method, rec.Code)
+		}
+		if ct := rec.Header().Get(echo.HeaderContentType); !strings.HasPrefix(ct, echo.MIMEApplicationJSON) {
+			t.Fatalf("%s /api/x Content-Type = %q, want JSON", method, ct)
+		}
+		if body := strings.TrimSpace(rec.Body.String()); body != `{"message":"Not Found"}` {
+			t.Fatalf("%s /api/x body = %s, want {\"message\":\"Not Found\"}", method, body)
+		}
+	}
+}
+
 func TestCSRFRejectsCrossSite(t *testing.T) {
 	e := testServer(t)
 

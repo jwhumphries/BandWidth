@@ -241,6 +241,7 @@ func newEcho(logger *slog.Logger, api *handlers.API) (*echo.Echo, error) {
 	admin.PUT("/access-policy", api.AdminSetAccessPolicy)
 	admin.POST("/access-policy/emails", api.AdminAddAllowedEmail)
 	admin.DELETE("/access-policy/emails/:id", api.AdminRemoveAllowedEmail)
+	apiGroup.RouteNotFound("/*", func(*echo.Context) error { return echo.ErrNotFound })
 
 	dist, err := fs.Sub(static.Dist, "dist")
 	if err != nil {
