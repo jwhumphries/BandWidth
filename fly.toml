@@ -1,8 +1,7 @@
+# No [build] image: deploys pass --image <repo>@sha256:<digest> (the release
+# workflow, or task deploy:fly DIGEST=...).
 app = "bandwidth"
 primary_region = "ord"
-
-[build]
-  image = "ghcr.io/jwhumphries/bandwidth:latest"
 
 [env]
   BANDWIDTH_PORT = ":8080"
@@ -15,6 +14,7 @@ primary_region = "ord"
   source = "bandwidth_data"
   destination = "/data"
 
+# Always on: background jobs run in the app process.
 [http_service]
   internal_port = 8080
   force_https = true
