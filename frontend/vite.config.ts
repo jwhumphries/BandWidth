@@ -52,6 +52,11 @@ export default defineConfig({
       },
     }),
   ],
+  build: {
+    outDir: '../internal/static/dist',
+    // public/.gitkeep is copied back after the empty, keeping the embed dir tracked.
+    emptyOutDir: true,
+  },
   server: {
     // Listen on 0.0.0.0 so the published port is reachable from the host
     // when running inside the dev container.

@@ -19,8 +19,8 @@ host — use `task` (or `dagger call ...`). The exceptions are the dev loop
 dependency management (`go get`, `bun add`).
 
 - `task dev` — hot-reload dev loop (Go API :8080, Vite :3000; open :3000)
-- `task check` — lint-go, lint-js, typecheck, format-check, test-go,
-  test-frontend, all in parallel in one Dagger session
+- `task check` — `dagger check`: lint-go, lint-js, typecheck, format-check,
+  test-go (-race), test-js, all in parallel in one Dagger session
 - `task fmt` — goimports and Prettier write mode
 - `task build` — linux binary at `bin/bandwidth`; `task release` loads the
   production image into Docker
@@ -62,9 +62,9 @@ dependency management (`go get`, `bun add`).
   functions as `task`), Renovate config, and `workflows/publish.yml` (publish
   to GHCR via Dagger `Publish` function, then `flyctl deploy --remote-only` to
   fly.io on pushes to `main`)
-- `.dagger/` — CI pipeline; `Taskfile.yml` is a thin wrapper over it. The
-  `Publish` function builds the `Release` container and pushes `:version` +
-  `:latest` tags to a registry (default `ghcr.io/jwhumphries/bandwidth`).
+- `dagger.json` — no local module: the shared `app-base` Dagger module is a
+  pinned toolchain entry, customized with `appName`, `dataDir` and
+  `chownData`; `Taskfile.yml` is a thin wrapper over it.
 - `fly.toml` — single always-on machine (SQLite cannot multi-attach) with a
   Fly volume mounted at `/data` for the SQLite file; `/healthz` health check;
   image pulled from GHCR. The release entrypoint chowns `/data` to the

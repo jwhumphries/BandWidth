@@ -75,40 +75,39 @@ tasks:
   generate:
     desc: Build the frontend into internal/static/dist through Dagger
     cmds:
-      - dagger call build-frontend --source . export --path internal/static/dist
+      - dagger call app-base generate export --path .
 
   check:
     desc: Run every check (Go lint and tests, JS lint, typecheck, format, tests)
     cmds:
-      - dagger call check --source .
+      - dagger check
 
   lint:
     desc: Run golangci-lint and ESLint
     cmds:
-      - dagger call lint-go --source .
-      - dagger call lint-js --source .
+      - dagger call app-base lint-go
+      - dagger call app-base lint-js
 
   test:
     desc: Run the Go and frontend tests
     cmds:
-      - dagger call test-go --source .
-      - dagger call test-frontend --source .
+      - dagger call app-base test-go
+      - dagger call app-base test-js
 
   fmt:
     desc: Format Go and frontend code in place
     cmds:
-      - dagger call fmt --source . export --path .
-      - dagger call format --source . export --path frontend
+      - dagger call --auto-apply app-base fmt
 
   build:
-    desc: "Build bin/{{.APP}} (linux) with the frontend embedded"
+    desc: "Build bin/{{.APP}} with the frontend embedded (PLATFORM=darwin/arm64 for a host binary; default linux)"
     cmds:
-      - dagger call release --source . --version {{.VERSION}} file --path /usr/local/bin/{{.APP}} export --path bin/{{.APP}}
+      - dagger call app-base build --version {{.VERSION}} {{if .PLATFORM}}--platform {{.PLATFORM}}{{end}} export --path bin/{{.APP}}
 
   release:
     desc: Build the release image and load it into Docker as {{.APP}}:{{.VERSION}}
     cmds:
-      - dagger call release --source . --version {{.VERSION}} export-image --name {{.APP}}:{{.VERSION}}
+      - dagger call app-base release --version {{.VERSION}} export-image --name {{.APP}}:{{.VERSION}}
 
   release:tag:
     desc: "Tag origin/main as TAG=vX.Y.Z and push the tag, which runs the release workflow"
