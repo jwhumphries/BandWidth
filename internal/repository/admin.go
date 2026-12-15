@@ -1,10 +1,9 @@
 package repository
 
 import (
+	"context"
 	"errors"
 	"time"
-
-	"gorm.io/gorm"
 
 	"github.com/jwhumphries/bandwidth/internal/model"
 )
@@ -33,9 +32,9 @@ type AllowedEmailInfo struct {
 }
 
 // AllUsers lists every account for the admin panel.
-func (r *Repo) AllUsers() ([]AdminUserSummary, error) {
+func (r *Repo) AllUsers(ctx context.Context) ([]AdminUserSummary, error) {
 	users := []AdminUserSummary{}
-	err := r.db.Model(&model.User{}).
+	err := r.db.WithContext(ctx).Model(&model.User{}).
 		Select("id, username, email, created_at").
 		Order("username COLLATE NOCASE, id").
 		Scan(&users).Error
@@ -46,9 +45,9 @@ func (r *Repo) AllUsers() ([]AdminUserSummary, error) {
 }
 
 // AllBands lists every band for the admin panel.
-func (r *Repo) AllBands() ([]AdminBandSummary, error) {
+func (r *Repo) AllBands(ctx context.Context) ([]AdminBandSummary, error) {
 	bands := []AdminBandSummary{}
-	err := r.db.Table("bands").
+	err := r.db.WithContext(ctx).Table("bands").
 		Select(`bands.id, bands.name, users.username AS creator_username,
 			(SELECT COUNT(*) FROM band_members bm WHERE bm.band_id = bands.id) AS member_count`).
 		Joins("JOIN users ON users.id = bands.creator_id").
@@ -62,12 +61,12 @@ func (r *Repo) AllBands() ([]AdminBandSummary, error) {
 
 // accessPolicy returns the singleton settings row, creating it (disabled)
 // if this is the first access.
-func (r *Repo) accessPolicy() (*model.AccessPolicy, error) {
+func (r *Repo) accessPolicy(ctx context.Context) (*model.AccessPolicy, error) {
 	var policy model.AccessPolicy
-	err := r.db.First(&policy).Error
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	err := notFound(r.db.WithContext(ctx).First(&policy).Error)
+	if errors.Is(err, ErrNotFound) {
 		policy = model.AccessPolicy{Enabled: false}
-		if err := r.db.Create(&policy).Error; err != nil {
+		if err := r.db.WithContext(ctx).Create(&policy).Error; err != nil {
 			return nil, err
 		}
 		return &policy, nil
@@ -79,8 +78,8 @@ func (r *Repo) accessPolicy() (*model.AccessPolicy, error) {
 }
 
 // AccessPolicyEnabled reports whether signup is currently gated.
-func (r *Repo) AccessPolicyEnabled() (bool, error) {
-	policy, err := r.accessPolicy()
+func (r *Repo) AccessPolicyEnabled(ctx context.Context) (bool, error) {
+	policy, err := r.accessPolicy(ctx)
 	if err != nil {
 		return false, err
 	}
@@ -88,29 +87,29 @@ func (r *Repo) AccessPolicyEnabled() (bool, error) {
 }
 
 // SetAccessPolicyEnabled toggles signup gating.
-func (r *Repo) SetAccessPolicyEnabled(enabled bool) error {
-	policy, err := r.accessPolicy()
+func (r *Repo) SetAccessPolicyEnabled(ctx context.Context, enabled bool) error {
+	policy, err := r.accessPolicy(ctx)
 	if err != nil {
 		return err
 	}
 	policy.Enabled = enabled
-	return r.db.Save(policy).Error
+	return r.db.WithContext(ctx).Save(policy).Error
 }
 
 // EmailAllowed reports whether email is on the signup allow-list.
-func (r *Repo) EmailAllowed(email string) (bool, error) {
+func (r *Repo) EmailAllowed(ctx context.Context, email string) (bool, error) {
 	email = normalizeEmail(email)
 	var n int64
-	if err := r.db.Model(&model.AllowedEmail{}).Where("email = ?", email).Count(&n).Error; err != nil {
+	if err := r.db.WithContext(ctx).Model(&model.AllowedEmail{}).Where("email = ?", email).Count(&n).Error; err != nil {
 		return false, err
 	}
 	return n > 0, nil
 }
 
 // AllowedEmails lists the signup allow-list.
-func (r *Repo) AllowedEmails() ([]AllowedEmailInfo, error) {
+func (r *Repo) AllowedEmails(ctx context.Context) ([]AllowedEmailInfo, error) {
 	emails := []AllowedEmailInfo{}
-	err := r.db.Model(&model.AllowedEmail{}).
+	err := r.db.WithContext(ctx).Model(&model.AllowedEmail{}).
 		Select("id, email, created_at").
 		Order("email").
 		Scan(&emails).Error
@@ -121,22 +120,22 @@ func (r *Repo) AllowedEmails() ([]AllowedEmailInfo, error) {
 }
 
 // AddAllowedEmail adds an email to the signup allow-list.
-func (r *Repo) AddAllowedEmail(email string, addedBy uint) (*model.AllowedEmail, error) {
+func (r *Repo) AddAllowedEmail(ctx context.Context, email string, addedBy uint) (*model.AllowedEmail, error) {
 	row := &model.AllowedEmail{Email: normalizeEmail(email), CreatedBy: addedBy}
-	if err := r.db.Create(row).Error; err != nil {
+	if err := r.db.WithContext(ctx).Create(row).Error; err != nil {
 		return nil, err
 	}
 	return row, nil
 }
 
 // RemoveAllowedEmail removes an allow-list entry.
-func (r *Repo) RemoveAllowedEmail(id uint) error {
-	res := r.db.Delete(&model.AllowedEmail{}, id)
+func (r *Repo) RemoveAllowedEmail(ctx context.Context, id uint) error {
+	res := r.db.WithContext(ctx).Delete(&model.AllowedEmail{}, id)
 	if res.Error != nil {
 		return res.Error
 	}
 	if res.RowsAffected != 1 {
-		return gorm.ErrRecordNotFound
+		return ErrNotFound
 	}
 	return nil
 }

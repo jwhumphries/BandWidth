@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {Route, Routes} from 'react-router';
 import {renderWithProviders} from '../test/utils';
-import JoinPage from './JoinPage';
+import {JoinPage} from './JoinPage';
 
 function json(status: number, body: unknown) {
   return new Response(JSON.stringify(body), {status});
@@ -17,10 +17,7 @@ function mockFetch(loggedIn: boolean) {
       .fn()
       .mockImplementation((input: RequestInfo | URL, init?: RequestInit) => {
         const url = String(input);
-        if (
-          url.includes('/api/invites/link/') &&
-          (!init || init.method === undefined)
-        ) {
+        if (url.includes('/api/invites/link/') && init?.method === undefined) {
           return Promise.resolve(json(200, {bandName: 'The Quietones'}));
         }
         if (url.endsWith('/api/me')) {
@@ -124,7 +121,7 @@ describe('JoinPage', () => {
           const url = String(input);
           if (
             url.includes('/api/invites/link/') &&
-            (!init || init.method === undefined)
+            init?.method === undefined
           ) {
             previewCalls++;
             return previewCalls === 1
@@ -158,7 +155,7 @@ describe('JoinPage', () => {
           const url = String(input);
           if (
             url.includes('/api/invites/link/') &&
-            (!init || init.method === undefined)
+            init?.method === undefined
           ) {
             return Promise.resolve(json(200, {bandName: 'The Quietones'}));
           }

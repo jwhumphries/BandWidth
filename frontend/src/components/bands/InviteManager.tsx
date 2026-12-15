@@ -1,13 +1,13 @@
 import {useState} from 'react';
-import type {FormEvent} from 'react';
+import type {SubmitEvent} from 'react';
 import {
   useBandInvites,
   useCreateInvite,
   useRevokeInvite,
-} from '../../hooks/bands';
-import type {BandRole} from '../../lib/types';
+} from '../../api/bands';
+import type {BandRole} from '../../api/types';
 
-export default function InviteManager({bandId}: {bandId: number}) {
+export function InviteManager({bandId}: {bandId: number}) {
   const {data: invites = []} = useBandInvites(bandId, true);
   const createInvite = useCreateInvite(bandId);
   const revokeInvite = useRevokeInvite(bandId);
@@ -15,7 +15,7 @@ export default function InviteManager({bandId}: {bandId: number}) {
   const [role, setRole] = useState<BandRole>('editor');
   const [linkURL, setLinkURL] = useState<string | null>(null);
 
-  const inviteUser = (e: FormEvent) => {
+  const inviteUser = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!username.trim()) return;
     createInvite.mutate(
@@ -59,11 +59,16 @@ export default function InviteManager({bandId}: {bandId: number}) {
             <option value="editor">editor</option>
             <option value="admin">admin</option>
           </select>
-          <button className="btn btn-sm" disabled={createInvite.isPending}>
+          <button
+            type="submit"
+            className="btn btn-sm"
+            disabled={createInvite.isPending}
+          >
             Invite
           </button>
         </form>
         <button
+          type="button"
           className="btn btn-outline btn-sm"
           onClick={createLink}
           disabled={createInvite.isPending}
@@ -74,9 +79,12 @@ export default function InviteManager({bandId}: {bandId: number}) {
           <div className="bg-base-200 rounded-box flex items-center gap-2 p-3">
             <code className="min-w-0 flex-1 truncate text-sm">{linkURL}</code>
             <button
+              type="button"
               className="btn btn-ghost btn-xs"
               onClick={() => {
-                void navigator.clipboard?.writeText(linkURL);
+                if ('clipboard' in navigator) {
+                  void navigator.clipboard.writeText(linkURL);
+                }
               }}
             >
               Copy
@@ -98,6 +106,7 @@ export default function InviteManager({bandId}: {bandId: number}) {
                   {invite.role}
                 </span>
                 <button
+                  type="button"
                   className="btn btn-ghost btn-xs"
                   onClick={() => revokeInvite.mutate(invite.id)}
                 >

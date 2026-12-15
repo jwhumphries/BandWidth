@@ -1,165 +1,117 @@
-# AGENTS.md
+# BandWidth
 
-This file is the canonical guide for AI agents working in this repository.
-Human contributors should start with [README.md](README.md).
+Practice tracking for musicians and bands. Go (Echo v5, cobra, viper, slog,
+GORM + SQLite) JSON API serving a React 19 SPA (Vite, react-router, TanStack
+Query, Tailwind 4, DaisyUI 5). Built from the app-base `spa/` template.
 
-## What this is
+The design and per-feature plans live in `docs/superpowers/specs/` and
+`docs/superpowers/plans/`; read the relevant spec before adding a feature.
 
-BandWidth: practice tracking for musicians and bands. The approved design
-lives at `docs/superpowers/specs/2026-06-10-bandwidth-design.md` — read it
-before adding features. Implementation plans live in
-`docs/superpowers/plans/`.
+## Commands
 
-## Build & development commands
+- `task dev` / `task dev:logs` / `task dev:stop`: the dev stack on :8080.
+- `task check`: every check through Dagger. Run it before pushing.
+- `task lint`, `task test`, `task fmt`, `task generate`, `task build`, `task release`.
+- `task release:tag TAG=vX.Y.Z` cuts a release; `task deploy:fly` and `task deploy:helm` deploy a published digest or chart. Never put secrets in `fly.toml`, `chart/values.yaml` or the Taskfile.
+- Do not run bun or node on the host; use the containers or Dagger.
 
-All checks and builds run through Dagger. Do not run `go test`,
-`golangci-lint`, `eslint`, `prettier`, `tsc`, or `vitest` directly on the
-host — use `just` (or `dagger call ...`). The exceptions are the dev loop
-(`just dev` runs air and vite inside a Docker Compose dev container) and
-dependency management (`go get`, `bun add`).
+## Conventions
 
-- `just dev` — hot-reload dev loop (Go API :8080, Vite :3000; open :3000)
-- `just check` — lint-go, lint-js, typecheck, format-check, test-go,
-  test-frontend, all in parallel in one Dagger session
-- `just fmt` / `just format` — goimports / Prettier write mode
-- `just build` — production container tarball at `tmp/bandwidth-image.tar`
+This app follows the app-base stack docs; read them before changing
+structure, tooling or CI:
 
-## Architecture
+- [stack.md](https://github.com/jwhumphries/app-base/blob/main/docs/stack.md): versions, where each is pinned, how the pieces fit
+- [conventions.md](https://github.com/jwhumphries/app-base/blob/main/docs/conventions.md): Go, React/TS and templ rules, and which lint rule enforces each
+- [ci.md](https://github.com/jwhumphries/app-base/blob/main/docs/ci.md): the pre-push attestation and the reusable workflows
+- [deploy-fly.md](https://github.com/jwhumphries/app-base/blob/main/docs/deploy-fly.md), [deploy-helm.md](https://github.com/jwhumphries/app-base/blob/main/docs/deploy-helm.md): releases and deploys
 
-- `cmd/bandwidth/` — Cobra entry point, Viper config (`BANDWIDTH_*` env
-  vars), Echo server wiring, graceful shutdown
-- `internal/handlers/` — HTTP handlers (healthz, SPA fallback, auth,
-  account, 2FA, password reset, songs, practice, resources, folders, bands, members, invites, band songs, band rehearsals/resources, band folders) sharing one `API` dependency struct; band folder handlers live in `internal/handlers/bandfolders.go`
-- `internal/static/` — `go:embed` of the frontend build; locally only a
-  placeholder, populated inside the Dagger release build
-- `internal/model/` — persisted domain types (User, Session, BackupCode,
-  PasswordReset, Song, SongAnnotation, Resource, PracticeEvent, Folder, FolderEntry, Band, BandMember, BandInvite)
-- `internal/repository/` — GORM/SQLite persistence (`Repo` struct; CGO-free
-  driver `ncruces/go-sqlite3` via gormlite, WAL mode, AutoMigrate at startup);
-  `bandsongs.go` houses the conversion engine; `subject.go` defines the `subj`
-  value backing user- and band-keyed metadata methods; `folders.go` is
-  owner-keyed via the `subj.ownerScope()` helper in `subject.go`
-- `internal/auth/` — argon2id hashing, random tokens, TOTP, backup codes
-- `internal/middleware/` — `RequireAuth` session middleware (import-aliased
-  `appmw` where Echo's middleware package is also imported)
-- `internal/mail/` — provider-agnostic SMTP mailer; disabled (and password
-  reset hidden, endpoints 404) when `BANDWIDTH_SMTP_HOST`/`FROM` are unset
-- `version/` — version string injected via ldflags
-- `frontend/` — React SPA (Vite, React Router, Tailwind v4 + DaisyUI 5);
-  Vite dev server proxies `/api` and `/healthz` to the Go server. PWA layer:
-  `vite-plugin-pwa` with `registerType: 'prompt'` precaches the app shell and
-  uses NetworkOnly for all `/api` routes (no stale data); the `UpdateToast`
-  component (`frontend/src/components/UpdateToast.tsx`) surfaces the SW
-  "new version ready" signal as a reload toast. App icons are pending artwork
-  (the manifest is complete but icons is empty; not yet installable — see Task 7
-  of the PWA plan).
-- `scripts/develop.sh` — the dev loop run inside the Compose dev container
-  by `just dev` (bun install, then vite + air concurrently)
-- `.github/` — GitHub Actions CI (`workflows/ci.yml` calls the same Dagger
-  functions as `just`), Renovate config, and `workflows/publish.yml` (publish
-  to GHCR via Dagger `Publish` function, then `flyctl deploy --remote-only` to
-  fly.io on pushes to `main`)
-- `.dagger/` — CI pipeline; the justfile is a thin wrapper over it. The
-  `Publish` function builds the `Release` container and pushes `:version` +
-  `:latest` tags to a registry (default `ghcr.io/jwhumphries/bandwidth`).
-- `fly.toml` — single always-on machine (SQLite cannot multi-attach) with a
-  Fly volume mounted at `/data` for the SQLite file; `/healthz` health check;
-  image pulled from GHCR. The release entrypoint chowns `/data` to the
-  nonroot app user before starting. See `docs/deploy-checklist.md` for the
-  one-time setup runbook.
+The lint configs (`.golangci.yml`, `frontend/eslint.config.js`) enforce most of them.
+
+## Deviations from app-base
+
+- **fly is always on.** `auto_stop_machines = false`,
+  `min_machines_running = 1`, region `ord`, because the purge job below
+  runs in the app process. Keep one machine: SQLite on the `/data` volume
+  is single-writer. One-time setup: `docs/deploy-checklist.md`.
+- **Stricter config validation.** Besides the template's checks,
+  `internal/config` rejects a `base_url` that is not an absolute http(s) URL,
+  `smtp_host` without `smtp_from` (or the reverse), and `smtp_port` outside
+  1-65535. The listen address key is `port` (`BANDWIDTH_PORT=":8080"`), not
+  the template's `addr`.
+- **Background purge.** `runServer` deletes expired sessions, used or
+  expired password resets and dead band invites at startup and every 24 h
+  (`repository.PurgeExpired`).
+- **HTTP hardening** in `newEcho`: client IP via
+  `echo.ExtractIPFromXFFHeader` (fly's proxy appends it), 64 KiB body limit,
+  HSTS only with secure cookies, per-IP rate limits (1 rps, burst 5) on
+  signup, login and password reset plus a separate one on the invite-link
+  preview, and request logs that redact invite tokens. A new route with a
+  token in its path must be added to `sensitivePathPrefixes`.
+- **PWA.** `vite-plugin-pwa` with `registerType: 'prompt'`; `/api` is
+  NetworkOnly; `UpdateToast` shows the reload prompt for a new version.
+- **Compose** writes the dev image digest inline in both services instead of
+  a YAML anchor, so Renovate can update it.
 
 ## Configuration
 
-All config is `BANDWIDTH_*` env vars via Viper (defaults in
-`cmd/bandwidth/main.go`): `PORT` (:8080), `LOG_LEVEL` (info), `DB_PATH`
-(data/bandwidth.db), `SECURE_COOKIES` (false; set true behind TLS),
-`BASE_URL` (http://localhost:3000; used in password-reset links),
-`SMTP_HOST`, `SMTP_PORT` (587), `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`.
+`BANDWIDTH_*` env vars (or `bandwidth.yaml` / `--config`), defaults in
+`internal/config/config.go`: `PORT` (`:8080`), `LOG_LEVEL` (`info`),
+`DB_PATH` (`data/bandwidth.db`), `SECURE_COOKIES` (`false`), `BASE_URL`
+(`http://localhost:8080`), `ADMIN_EMAILS` (comma-separated), `SMTP_HOST`,
+`SMTP_PORT` (587), `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`.
 
-Sessions are opaque 256-bit tokens stored hashed (SHA-256) in the DB and
-carried in an HttpOnly Lax cookie — there is no cookie-signing secret.
-CSRF uses Echo v5's fetch-metadata-aware middleware (`Sec-Fetch-Site`);
-tests must set `Sec-Fetch-Site: same-origin` on mutating requests.
-Login/signup/reset endpoints are rate limited (1 req/s, burst 5, per IP).
+- `BASE_URL` builds password-reset links; production must set it (`fly.toml`
+  has `https://bandwidth.jwhlabs.dev`).
+- Mail is optional and only sends password resets. Without `SMTP_HOST` and
+  `SMTP_FROM` the mailer is off, the reset endpoints return 404 and
+  `/api/auth/features` reports `passwordReset: false`, so the SPA hides the
+  link. SMTP credentials are fly secrets.
+
+## Auth
+
+- Passwords are argon2id; login takes a username or an email.
+- Sessions are 30-day random tokens, stored SHA-256-hashed in the database,
+  carried in an HttpOnly Lax cookie; `middleware.RequireAuth` loads the user.
+- Optional TOTP 2FA (`/api/auth/2fa/*`). Verifying enrolment issues 10
+  one-time backup codes, stored hashed. Login answers 401 with
+  `totpRequired: true` until a TOTP or backup code is sent.
+- Password reset tokens are single-use, hashed, valid for one hour.
+- Site admins are the emails in `BANDWIDTH_ADMIN_EMAILS`, never stored in
+  the database. `/api/admin/*` (`RequireAdmin`) lists and deletes users and
+  bands (not the admin's own account) and edits the signup access policy: a
+  singleton row that, when enabled, allows signup only for emails on the
+  allow-list. Admin emails always bypass it.
 
 ## Domain model
 
-Songs are identity-only (title/artist + owner); ALL metadata — status
-(`not_learned|learning|learned|nailed`), notes, resources, practice events —
-lives in subject-keyed rows (subject = a user now; band columns exist but
-are unwritten until the bands plan). A missing annotation row reads as
-not_learned/empty and is created lazily on first edit. Practice events are
-unique per (song, subject, date) with YYYY-MM-DD string dates; the client
-sends its local date. Folders are playlist-style (one song may be in many
-folders) with integer positions reindexed on reorder; deleting a folder
-never deletes songs.
+Songs are identity only (title, artist, owner). All metadata (status
+`not_learned|learning|learned|nailed`, notes, resources, practice events)
+lives in rows keyed by a subject, a user XOR a band (`subj` in
+`internal/repository/subject.go`); metadata methods are written once against
+it. A missing annotation reads as not_learned/empty and is created on first
+edit. Practice events are unique per (song, subject, date) with `YYYY-MM-DD`
+dates from the client's local day. Folders are playlist-style (a song may be
+in many), owner-keyed through `subj.ownerScope()`, with integer positions;
+deleting a folder never deletes songs.
 
-Bands have Admin/Editor/Viewer roles; the creator is a permanent Admin
-(cannot be demoted, removed, or leave — they delete the band). New members
-default to Editor. `MemberRole(bandID, userID)` is the authorization
-primitive; non-members receive 404s for band resources. Direct invites are
-single-use (14-day expiry); share links are multi-use until revoked (7-day
-expiry); invite tokens are stored hashed.
+Bands have admin/editor/viewer roles. The creator is a permanent admin: they
+cannot be demoted, removed or leave, only delete the band. Invites default
+to editor. `MemberRole(bandID, userID)` is the authorization primitive;
+non-members get 404s. Direct invites are single-use (14 days), share links
+multi-use until revoked (7 days); tokens are stored hashed.
 
-Band songs are `owner_band_id`-owned and carry a full band metadata layer
-(status, notes, resources, and a rehearsal log = band-keyed practice
-events), edited only from the band view by Editors/Admins. Metadata
-operations are written once against an internal `subj` value (a user XOR a
-band) and exposed as user- and band-keyed methods. A band song appears in
-every member's personal library with the member's OWN editable layer
-(personal status/notes/resources/practice) plus a read-only band section;
-its title/artist are band-owned and it cannot be deleted from the personal
-view. When a member loses access to a band song (they leave or are removed,
-the band deletes the song, or the band is deleted), any personal rows they
-have on it are re-pointed onto a freshly created personal-copy song (the
-band layer is not copied); untouched band songs simply leave their library.
-All conversion runs in the same transaction as the removal.
-
-Bands have playlist-style folders too: band-owned (`owner_band_id`) folders
-that hold the band's songs, managed only from the band view by Editors/Admins
-and read by Viewers. Folder methods are written once against the `subj`
-value's `ownerScope()` and exposed as user- and band-keyed methods. A member's
-personal folders may also hold any song visible to them, including band songs
-surfaced by interleaving. When a member loses access to a band song, their
-personal folder placements are re-pointed onto the personal copy alongside
-their other personal rows (a personal folder entry alone now counts as
-personal work worth preserving); band folder entries are removed with the
-band song.
-
-## Style guides & documented deviations
-
-This repo follows the conventions from the `style-guides` repo (local copy
-at `/Users/john/code/git/style-guides/` on the primary dev machine).
-Deviations:
-
-- **Parallel `Check` Dagger function instead of one CI job per task**
-  (same trade-off as ReadWillBe: faster, coarser GitHub status; errgroup
-  reports only the first failing gate).
-- **Frontend tooling configs live in `frontend/`** (`eslint.config.js`,
-  `.prettierrc.json`, `tsconfig.json`), not the repo root, because the
-  frontend is a self-contained Vite app with its own package.json.
-- **`tsconfig.json` does not extend `tsconfig.base.json`** — browser-bundle
-  settings differ; the strict-family flags are copied inline.
-- **`.golangci.yml` adds narrow exclusions** to the canonical config:
-  revive's var-naming rule flags packages whose names collide with stdlib
-  packages; `version` (go/version) and `mail` (net/mail) are intentional
-  names mirroring the maintainer's other apps, excluded by path + text.
+Band songs (`owner_band_id`) carry a band layer (status, notes, resources,
+rehearsal log) that editors and admins edit from the band view. They also
+appear in each member's library with the member's own personal layer plus a
+read-only band section. When a member loses access (leaves, is removed, or
+the song or band is deleted), their personal rows and personal folder
+entries move to a new personal copy of the song in the same transaction
+(`internal/repository/bandsongs.go`); the band layer is not copied. Band
+folders hold band songs: viewers read them, editors and admins change them.
 
 ## Testing
 
-- Go: table-driven tests alongside source (`*_test.go`); handlers tested
-  through `e.ServeHTTP` with `httptest`; SPA handler takes an `fs.FS` so
-  tests use `fstest.MapFS`.
-- Repository tests run against in-memory SQLite (`repository.Open(":memory:")`,
-  fresh DB per test). Handler tests register routes directly on a bare
-  `echo.New()` (no CSRF) via helpers in `internal/handlers/auth_test.go`.
-- Frontend: Vitest + Testing Library (jsdom); setup in
-  `frontend/src/test/setup.ts`.
-
-## Echo v5 notes
-
-Echo v5 handlers/middleware use pointer contexts: `func(c *echo.Context)
-error`. `c.Response()` returns `http.ResponseWriter`; use
-`echo.ResolveResponseStatus(c.Response(), err)` to read a response status
-in middleware. The HTTP server is stdlib `http.Server` with Echo as
-handler (explicit graceful shutdown).
+Handler tests in `internal/handlers` register routes on a bare `echo.New()`
+without CSRF (helpers in `auth_test.go`). `cmd/bandwidth/server_test.go`
+covers the full middleware stack, so its mutating requests set
+`Sec-Fetch-Site: same-origin`.

@@ -1,15 +1,15 @@
 import {useState} from 'react';
-import type {FormEvent} from 'react';
+import type {SubmitEvent} from 'react';
 import {Link, useSearchParams} from 'react-router';
-import {useConfirmPasswordReset} from '../hooks/auth';
+import {useConfirmPasswordReset} from '../api/auth';
 
-export default function ResetPasswordPage() {
+export function ResetPasswordPage() {
   const [params] = useSearchParams();
   const token = params.get('token') ?? '';
   const confirm = useConfirmPasswordReset();
   const [newPassword, setNewPassword] = useState('');
 
-  const submit = (e: FormEvent) => {
+  const submit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     confirm.mutate({token, newPassword});
   };
@@ -58,6 +58,7 @@ export default function ResetPasswordPage() {
                 </div>
               )}
               <button
+                type="submit"
                 className="btn btn-primary mt-4"
                 disabled={confirm.isPending}
               >

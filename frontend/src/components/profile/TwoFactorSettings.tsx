@@ -1,9 +1,9 @@
 import {useState} from 'react';
-import {useMe} from '../../hooks/auth';
-import DisableTwoFactor from './DisableTwoFactor';
-import EnrollTwoFactor from './EnrollTwoFactor';
+import {useMe} from '../../api/auth';
+import {DisableTwoFactor} from './DisableTwoFactor';
+import {EnrollTwoFactor} from './EnrollTwoFactor';
 
-export default function TwoFactorSettings() {
+export function TwoFactorSettings() {
   const {data: user} = useMe();
   const [backupCodes, setBackupCodes] = useState<string[] | null>(null);
 
@@ -23,7 +23,11 @@ export default function TwoFactorSettings() {
             {backupCodes.join('\n')}
           </pre>
           <div className="card-actions justify-end">
-            <button className="btn" onClick={() => setBackupCodes(null)}>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => setBackupCodes(null)}
+            >
               I saved them
             </button>
           </div>

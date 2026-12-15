@@ -1,7 +1,9 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
@@ -29,7 +31,7 @@ func testServer(t *testing.T) *echo.Echo {
 		}
 	})
 	api := &handlers.API{Repo: repo, Mailer: mail.Disabled{}, BaseURL: "http://test"}
-	e, err := newEcho(slog.New(slog.NewTextHandler(io.Discard, nil)), api)
+	e, err := newEcho(slog.New(slog.DiscardHandler), api)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -99,6 +101,60 @@ func TestSignupLoginMeFlow(t *testing.T) {
 	}
 }
 
+func TestUnknownAPIPathIsJSON404(t *testing.T) {
+	e := testServer(t)
+
+	for _, method := range []string{http.MethodGet, http.MethodPost} {
+		rec := do(e, method, "/api/x", "", nil)
+
+		if rec.Code != http.StatusNotFound {
+			t.Fatalf("%s /api/x status = %d, want 404", method, rec.Code)
+		}
+		if ct := rec.Header().Get(echo.HeaderContentType); !strings.HasPrefix(ct, echo.MIMEApplicationJSON) {
+			t.Fatalf("%s /api/x Content-Type = %q, want JSON", method, ct)
+		}
+		if body := strings.TrimSpace(rec.Body.String()); body != `{"message":"Not Found"}` {
+			t.Fatalf("%s /api/x body = %s, want {\"message\":\"Not Found\"}", method, body)
+		}
+	}
+}
+
+func TestServerErrorIsLoggedWithCause(t *testing.T) {
+	repo, err := repository.Open(":memory:")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := repo.Close(); err != nil {
+			t.Errorf("closing test repo: %v", err)
+		}
+	})
+	logs := &bytes.Buffer{}
+	e, err := newEcho(slog.New(slog.NewJSONHandler(logs, nil)), &handlers.API{Repo: repo, Mailer: mail.Disabled{}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	e.GET("/boom", func(*echo.Context) error { return errors.New("disk on fire") })
+
+	rec := do(e, http.MethodGet, "/boom", "", nil)
+
+	if rec.Code != http.StatusInternalServerError {
+		t.Fatalf("status = %d, want 500", rec.Code)
+	}
+	if body := strings.TrimSpace(rec.Body.String()); body != `{"message":"Internal Server Error"}` {
+		t.Fatalf("body = %s, want the generic 500 message", body)
+	}
+	for _, want := range []string{
+		`"msg":"request failed","error":"disk on fire"`,
+		`"msg":"request","method":"GET","path":"/boom","status":500`,
+		`"error":"disk on fire"}`,
+	} {
+		if !strings.Contains(logs.String(), want) {
+			t.Fatalf("logs = %s, want them to contain %s", logs, want)
+		}
+	}
+}
+
 func TestCSRFRejectsCrossSite(t *testing.T) {
 	e := testServer(t)
 
@@ -151,35 +207,6 @@ func TestRedactPath(t *testing.T) {
 		if got := redactPath(tt.in); got != tt.want {
 			t.Errorf("redactPath(%q) = %q, want %q", tt.in, got, tt.want)
 		}
-	}
-}
-
-func TestParseAdminEmails(t *testing.T) {
-	tests := []struct {
-		name string
-		in   string
-		want map[string]bool
-	}{
-		{"empty", "", map[string]bool{}},
-		{"single", "admin@example.com", map[string]bool{"admin@example.com": true}},
-		{"commas", "a@example.com,b@example.com", map[string]bool{"a@example.com": true, "b@example.com": true}},
-		{"extra spaces", " a@example.com , b@example.com ", map[string]bool{"a@example.com": true, "b@example.com": true}},
-		{"mixed case", "Admin@Example.COM", map[string]bool{"admin@example.com": true}},
-		{"empty entries", "a@example.com,,  ,b@example.com", map[string]bool{"a@example.com": true, "b@example.com": true}},
-		{"duplicates", "a@example.com,A@Example.com", map[string]bool{"a@example.com": true}},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			got := parseAdminEmails(tt.in)
-			if len(got) != len(tt.want) {
-				t.Fatalf("parseAdminEmails(%q) = %v, want %v", tt.in, got, tt.want)
-			}
-			for email := range tt.want {
-				if !got[email] {
-					t.Errorf("parseAdminEmails(%q) missing %q, got %v", tt.in, email, got)
-				}
-			}
-		})
 	}
 }
 

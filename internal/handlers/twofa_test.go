@@ -41,7 +41,7 @@ func TestTwoFactorEnrollment(t *testing.T) {
 	}
 
 	// Not yet enabled (pending verification).
-	user, _ := api.Repo.UserByLogin("alice")
+	user, _ := api.Repo.UserByLogin(t.Context(), "alice")
 	if user.TOTPEnabled() {
 		t.Fatal("enabled before verify")
 	}
@@ -65,7 +65,7 @@ func TestTwoFactorEnrollment(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &verify); err != nil || len(verify.BackupCodes) != 10 {
 		t.Fatalf("backup codes: %s (%v)", rec.Body.String(), err)
 	}
-	user, _ = api.Repo.UserByLogin("alice")
+	user, _ = api.Repo.UserByLogin(t.Context(), "alice")
 	if !user.TOTPEnabled() {
 		t.Fatal("not enabled after verify")
 	}
@@ -86,7 +86,7 @@ func TestTwoFactorEnrollment(t *testing.T) {
 	if rec.Code != http.StatusOK {
 		t.Fatalf("disable: %d %s", rec.Code, rec.Body.String())
 	}
-	user, _ = api.Repo.UserByLogin("alice")
+	user, _ = api.Repo.UserByLogin(t.Context(), "alice")
 	if user.TOTPEnabled() || user.TOTPSecret != "" {
 		t.Fatal("still enabled after disable")
 	}

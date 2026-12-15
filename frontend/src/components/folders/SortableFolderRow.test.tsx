@@ -2,7 +2,7 @@ import {DndContext} from '@dnd-kit/core';
 import {SortableContext} from '@dnd-kit/sortable';
 import {render, screen} from '@testing-library/react';
 import {describe, expect, it} from 'vitest';
-import SortableFolderRow from './SortableFolderRow';
+import {SortableFolderRow} from './SortableFolderRow';
 
 const folder = {id: 1, name: 'Set 1', position: 1, songIds: []};
 

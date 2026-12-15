@@ -1,15 +1,15 @@
 import {ArrowLeft} from 'lucide-react';
 import {Link, useParams} from 'react-router';
-import BandFolderSidebar from '../components/bands/BandFolderSidebar';
-import BandSettings from '../components/bands/BandSettings';
-import BandSongList from '../components/bands/BandSongList';
-import InviteManager from '../components/bands/InviteManager';
-import MemberList from '../components/bands/MemberList';
-import {useBand} from '../hooks/bands';
-import {useBandFolders} from '../hooks/bandfolders';
+import {BandFolderSidebar} from '../components/bands/BandFolderSidebar';
+import {BandSettings} from '../components/bands/BandSettings';
+import {BandSongList} from '../components/bands/BandSongList';
+import {InviteManager} from '../components/bands/InviteManager';
+import {MemberList} from '../components/bands/MemberList';
+import {useBand} from '../api/bands';
+import {useBandFolders} from '../api/bandfolders';
 import {useFolderSelection} from '../lib/folderSelection';
 
-export default function BandPage() {
+export function BandPage() {
   const {id: idParam} = useParams();
   const id = Number(idParam);
   const {data: band, isPending, isError, error, refetch} = useBand(id);
@@ -24,12 +24,12 @@ export default function BandPage() {
       </div>
     );
   }
-  if (isError || !band) {
+  if (isError) {
     return (
       <div className="flex flex-col items-center gap-4 py-12">
-        <p>{error?.message ?? 'Could not load this band.'}</p>
+        <p>{error.message}</p>
         <div className="flex gap-2">
-          <button className="btn" onClick={() => void refetch()}>
+          <button type="button" className="btn" onClick={() => void refetch()}>
             Retry
           </button>
           <Link className="btn btn-ghost" to="/bands">

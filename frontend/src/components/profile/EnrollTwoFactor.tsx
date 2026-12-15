@@ -1,9 +1,9 @@
 import {useEffect, useState} from 'react';
-import type {FormEvent} from 'react';
+import type {SubmitEvent} from 'react';
 import QRCode from 'qrcode';
-import {useTwoFactorSetup, useTwoFactorVerify} from '../../hooks/auth';
+import {useTwoFactorSetup, useTwoFactorVerify} from '../../api/auth';
 
-export default function EnrollTwoFactor({
+export function EnrollTwoFactor({
   onEnrolled,
 }: {
   onEnrolled: (codes: string[]) => void;
@@ -21,7 +21,7 @@ export default function EnrollTwoFactor({
     }
   }, [setup.data]);
 
-  const submit = (e: FormEvent) => {
+  const submit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     verify.mutate({code}, {onSuccess: data => onEnrolled(data.backupCodes)});
   };
@@ -64,7 +64,11 @@ export default function EnrollTwoFactor({
               </div>
             )}
             <div className="card-actions justify-end mt-4">
-              <button className="btn btn-primary" disabled={verify.isPending}>
+              <button
+                type="submit"
+                className="btn btn-primary"
+                disabled={verify.isPending}
+              >
                 Confirm
               </button>
             </div>
@@ -79,6 +83,7 @@ export default function EnrollTwoFactor({
             )}
             <div className="card-actions justify-end">
               <button
+                type="button"
                 className="btn btn-primary"
                 onClick={() => setup.mutate()}
                 disabled={setup.isPending}

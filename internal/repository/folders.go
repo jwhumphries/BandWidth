@@ -1,6 +1,7 @@
 package repository
 
 import (
+	"context"
 	"fmt"
 
 	"gorm.io/gorm"
@@ -29,36 +30,36 @@ func deleteOwnedFoldersTx(tx *gorm.DB, s subj) error {
 }
 
 // CreateFolder appends a folder to the user's list.
-func (r *Repo) CreateFolder(userID uint, name string) (*model.Folder, error) {
-	return r.createFolder(userSubj(userID), name)
+func (r *Repo) CreateFolder(ctx context.Context, userID uint, name string) (*model.Folder, error) {
+	return r.createFolder(ctx, userSubj(userID), name)
 }
 
 // CreateBandFolder appends a folder to the band's list.
-func (r *Repo) CreateBandFolder(bandID uint, name string) (*model.Folder, error) {
-	return r.createFolder(bandSubj(bandID), name)
+func (r *Repo) CreateBandFolder(ctx context.Context, bandID uint, name string) (*model.Folder, error) {
+	return r.createFolder(ctx, bandSubj(bandID), name)
 }
 
-func (r *Repo) createFolder(s subj, name string) (*model.Folder, error) {
+func (r *Repo) createFolder(ctx context.Context, s subj, name string) (*model.Folder, error) {
 	cond, id := s.ownerScope()
 	var maxPos int
-	err := r.db.Model(&model.Folder{}).
+	err := r.db.WithContext(ctx).Model(&model.Folder{}).
 		Select("COALESCE(MAX(position), 0)").
 		Where(cond, id).Scan(&maxPos).Error
 	if err != nil {
 		return nil, err
 	}
 	folder := &model.Folder{Name: name, Position: maxPos + 1, OwnerUserID: s.userID, OwnerBandID: s.bandID}
-	if err := r.db.Create(folder).Error; err != nil {
+	if err := r.db.WithContext(ctx).Create(folder).Error; err != nil {
 		return nil, err
 	}
 	return folder, nil
 }
 
 // folderForOwner loads a folder only when this subject owns it.
-func (r *Repo) folderForOwner(folderID uint, s subj) (*model.Folder, error) {
+func (r *Repo) folderForOwner(ctx context.Context, folderID uint, s subj) (*model.Folder, error) {
 	var folder model.Folder
 	cond, id := s.ownerScope()
-	err := r.db.Where("id = ? AND "+cond, folderID, id).First(&folder).Error
+	err := notFound(r.db.WithContext(ctx).Where("id = ? AND "+cond, folderID, id).First(&folder).Error)
 	if err != nil {
 		return nil, err
 	}
@@ -66,26 +67,26 @@ func (r *Repo) folderForOwner(folderID uint, s subj) (*model.Folder, error) {
 }
 
 // FoldersForUser returns the user's folders in position order with song IDs.
-func (r *Repo) FoldersForUser(userID uint) ([]FolderWithSongs, error) {
-	return r.foldersForOwner(userSubj(userID))
+func (r *Repo) FoldersForUser(ctx context.Context, userID uint) ([]FolderWithSongs, error) {
+	return r.foldersForOwner(ctx, userSubj(userID))
 }
 
 // FoldersForBand returns the band's folders in position order with song IDs.
-func (r *Repo) FoldersForBand(bandID uint) ([]FolderWithSongs, error) {
-	return r.foldersForOwner(bandSubj(bandID))
+func (r *Repo) FoldersForBand(ctx context.Context, bandID uint) ([]FolderWithSongs, error) {
+	return r.foldersForOwner(ctx, bandSubj(bandID))
 }
 
-func (r *Repo) foldersForOwner(s subj) ([]FolderWithSongs, error) {
+func (r *Repo) foldersForOwner(ctx context.Context, s subj) ([]FolderWithSongs, error) {
 	cond, id := s.ownerScope()
 	var folders []model.Folder
-	err := r.db.Where(cond, id).Order("position, id").Find(&folders).Error
+	err := r.db.WithContext(ctx).Where(cond, id).Order("position, id").Find(&folders).Error
 	if err != nil {
 		return nil, err
 	}
 	result := make([]FolderWithSongs, 0, len(folders))
 	for _, f := range folders {
 		var entries []model.FolderEntry
-		if err := r.db.Where("folder_id = ?", f.ID).
+		if err := r.db.WithContext(ctx).Where("folder_id = ?", f.ID).
 			Order("position, id").Find(&entries).Error; err != nil {
 			return nil, err
 		}
@@ -101,40 +102,40 @@ func (r *Repo) foldersForOwner(s subj) ([]FolderWithSongs, error) {
 }
 
 // RenameFolder renames the user's folder.
-func (r *Repo) RenameFolder(folderID, userID uint, name string) error {
-	return r.renameFolder(folderID, userSubj(userID), name)
+func (r *Repo) RenameFolder(ctx context.Context, folderID, userID uint, name string) error {
+	return r.renameFolder(ctx, folderID, userSubj(userID), name)
 }
 
 // RenameBandFolder renames the band's folder.
-func (r *Repo) RenameBandFolder(folderID, bandID uint, name string) error {
-	return r.renameFolder(folderID, bandSubj(bandID), name)
+func (r *Repo) RenameBandFolder(ctx context.Context, folderID, bandID uint, name string) error {
+	return r.renameFolder(ctx, folderID, bandSubj(bandID), name)
 }
 
-func (r *Repo) renameFolder(folderID uint, s subj, name string) error {
-	folder, err := r.folderForOwner(folderID, s)
+func (r *Repo) renameFolder(ctx context.Context, folderID uint, s subj, name string) error {
+	folder, err := r.folderForOwner(ctx, folderID, s)
 	if err != nil {
 		return err
 	}
 	folder.Name = name
-	return r.db.Save(folder).Error
+	return r.db.WithContext(ctx).Save(folder).Error
 }
 
 // DeleteFolder removes the user's folder and its entries; songs are untouched.
-func (r *Repo) DeleteFolder(folderID, userID uint) error {
-	return r.deleteFolder(folderID, userSubj(userID))
+func (r *Repo) DeleteFolder(ctx context.Context, folderID, userID uint) error {
+	return r.deleteFolder(ctx, folderID, userSubj(userID))
 }
 
 // DeleteBandFolder removes the band's folder and its entries; songs untouched.
-func (r *Repo) DeleteBandFolder(folderID, bandID uint) error {
-	return r.deleteFolder(folderID, bandSubj(bandID))
+func (r *Repo) DeleteBandFolder(ctx context.Context, folderID, bandID uint) error {
+	return r.deleteFolder(ctx, folderID, bandSubj(bandID))
 }
 
-func (r *Repo) deleteFolder(folderID uint, s subj) error {
-	folder, err := r.folderForOwner(folderID, s)
+func (r *Repo) deleteFolder(ctx context.Context, folderID uint, s subj) error {
+	folder, err := r.folderForOwner(ctx, folderID, s)
 	if err != nil {
 		return err
 	}
-	return r.db.Transaction(func(tx *gorm.DB) error {
+	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		if err := tx.Where("folder_id = ?", folder.ID).
 			Delete(&model.FolderEntry{}).Error; err != nil {
 			return err
@@ -144,34 +145,34 @@ func (r *Repo) deleteFolder(folderID uint, s subj) error {
 }
 
 // ReorderFolders applies the given order to the user's folders.
-func (r *Repo) ReorderFolders(userID uint, folderIDs []uint) error {
-	return r.reorderFolders(userSubj(userID), folderIDs)
+func (r *Repo) ReorderFolders(ctx context.Context, userID uint, folderIDs []uint) error {
+	return r.reorderFolders(ctx, userSubj(userID), folderIDs)
 }
 
 // ReorderBandFolders applies the given order to the band's folders.
-func (r *Repo) ReorderBandFolders(bandID uint, folderIDs []uint) error {
-	return r.reorderFolders(bandSubj(bandID), folderIDs)
+func (r *Repo) ReorderBandFolders(ctx context.Context, bandID uint, folderIDs []uint) error {
+	return r.reorderFolders(ctx, bandSubj(bandID), folderIDs)
 }
 
 // reorderFolders applies a new order. The request must name every one of the
 // subject's folders exactly once — a partial or duplicated list would leave
 // stale or colliding positions behind.
-func (r *Repo) reorderFolders(s subj, folderIDs []uint) error {
+func (r *Repo) reorderFolders(ctx context.Context, s subj, folderIDs []uint) error {
 	seen := make(map[uint]struct{}, len(folderIDs))
 	for _, fid := range folderIDs {
 		if _, dup := seen[fid]; dup {
-			return fmt.Errorf("folder %d listed twice: %w", fid, gorm.ErrRecordNotFound)
+			return fmt.Errorf("folder %d listed twice: %w", fid, ErrNotFound)
 		}
 		seen[fid] = struct{}{}
 	}
 	cond, id := s.ownerScope()
-	return r.db.Transaction(func(tx *gorm.DB) error {
+	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		var total int64
 		if err := tx.Model(&model.Folder{}).Where(cond, id).Count(&total).Error; err != nil {
 			return err
 		}
 		if total != int64(len(folderIDs)) {
-			return fmt.Errorf("order must name all %d folders: %w", total, gorm.ErrRecordNotFound)
+			return fmt.Errorf("order must name all %d folders: %w", total, ErrNotFound)
 		}
 		for i, fid := range folderIDs {
 			res := tx.Model(&model.Folder{}).
@@ -181,7 +182,7 @@ func (r *Repo) reorderFolders(s subj, folderIDs []uint) error {
 				return res.Error
 			}
 			if res.RowsAffected != 1 {
-				return fmt.Errorf("folder %d not found: %w", fid, gorm.ErrRecordNotFound)
+				return fmt.Errorf("folder %d not found: %w", fid, ErrNotFound)
 			}
 		}
 		return nil
@@ -190,30 +191,30 @@ func (r *Repo) reorderFolders(s subj, folderIDs []uint) error {
 
 // SetFolderEntries replaces a user folder's membership and order. Every song
 // must be visible to the user (owned or shared by a band they belong to).
-func (r *Repo) SetFolderEntries(folderID, userID uint, songIDs []uint) error {
-	return r.setFolderEntries(folderID, userSubj(userID), songIDs)
+func (r *Repo) SetFolderEntries(ctx context.Context, folderID, userID uint, songIDs []uint) error {
+	return r.setFolderEntries(ctx, folderID, userSubj(userID), songIDs)
 }
 
 // SetBandFolderEntries replaces a band folder's membership and order. Every
 // song must be owned by this band.
-func (r *Repo) SetBandFolderEntries(folderID, bandID uint, songIDs []uint) error {
-	return r.setFolderEntries(folderID, bandSubj(bandID), songIDs)
+func (r *Repo) SetBandFolderEntries(ctx context.Context, folderID, bandID uint, songIDs []uint) error {
+	return r.setFolderEntries(ctx, folderID, bandSubj(bandID), songIDs)
 }
 
-func (r *Repo) setFolderEntries(folderID uint, s subj, songIDs []uint) error {
-	if _, err := r.folderForOwner(folderID, s); err != nil {
+func (r *Repo) setFolderEntries(ctx context.Context, folderID uint, s subj, songIDs []uint) error {
+	if _, err := r.folderForOwner(ctx, folderID, s); err != nil {
 		return err
 	}
 	if len(songIDs) > 0 {
-		ok, err := r.songsSelectableFor(s, songIDs)
+		ok, err := r.songsSelectableFor(ctx, s, songIDs)
 		if err != nil {
 			return err
 		}
 		if !ok {
-			return fmt.Errorf("one or more songs not found: %w", gorm.ErrRecordNotFound)
+			return fmt.Errorf("one or more songs not found: %w", ErrNotFound)
 		}
 	}
-	return r.db.Transaction(func(tx *gorm.DB) error {
+	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		if err := tx.Where("folder_id = ?", folderID).
 			Delete(&model.FolderEntry{}).Error; err != nil {
 			return err
@@ -231,9 +232,9 @@ func (r *Repo) setFolderEntries(folderID uint, s subj, songIDs []uint) error {
 // songsSelectableFor reports whether every song may be placed in this
 // subject's folder: any visible song for a user, only the band's own songs for
 // a band.
-func (r *Repo) songsSelectableFor(s subj, songIDs []uint) (bool, error) {
+func (r *Repo) songsSelectableFor(ctx context.Context, s subj, songIDs []uint) (bool, error) {
 	var n int64
-	q := r.db.Model(&model.Song{})
+	q := r.db.WithContext(ctx).Model(&model.Song{})
 	if s.userID != nil {
 		q = q.Where(`id IN ? AND (owner_user_id = ? OR owner_band_id IN
 			(SELECT band_id FROM band_members WHERE user_id = ?))`,

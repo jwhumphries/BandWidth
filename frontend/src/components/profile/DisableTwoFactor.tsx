@@ -1,12 +1,12 @@
 import {useState} from 'react';
-import type {FormEvent} from 'react';
-import {useTwoFactorDisable} from '../../hooks/auth';
+import type {SubmitEvent} from 'react';
+import {useTwoFactorDisable} from '../../api/auth';
 
-export default function DisableTwoFactor() {
+export function DisableTwoFactor() {
   const disable = useTwoFactorDisable();
   const [code, setCode] = useState('');
 
-  const submit = (e: FormEvent) => {
+  const submit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     disable.mutate({code});
   };
@@ -33,7 +33,11 @@ export default function DisableTwoFactor() {
           </div>
         )}
         <div className="card-actions justify-end">
-          <button className="btn btn-warning" disabled={disable.isPending}>
+          <button
+            type="submit"
+            className="btn btn-warning"
+            disabled={disable.isPending}
+          >
             Disable 2FA
           </button>
         </div>

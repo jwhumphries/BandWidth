@@ -2,7 +2,7 @@ import {screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {renderWithProviders} from '../../test/utils';
-import FolderSidebar from './FolderSidebar';
+import {FolderSidebar} from './FolderSidebar';
 
 const folders = [{id: 1, name: 'Setlist', position: 1, songIds: []}];
 
@@ -12,7 +12,7 @@ describe('FolderSidebar', () => {
       'fetch',
       vi
         .fn()
-        .mockImplementation((input: RequestInfo | URL, init?: RequestInit) => {
+        .mockImplementation((_input: RequestInfo | URL, init?: RequestInit) => {
           if (init?.method === 'POST') {
             return Promise.resolve(
               new Response(

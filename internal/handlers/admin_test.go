@@ -29,7 +29,7 @@ func newAdminAPI(t *testing.T) (*echo.Echo, *API) {
 
 func mustAdminUserID(t *testing.T, api *API, username string) uint {
 	t.Helper()
-	user, err := api.Repo.UserByLogin(username)
+	user, err := api.Repo.UserByLogin(t.Context(), username)
 	if err != nil {
 		t.Fatalf("UserByLogin(%s): %v", username, err)
 	}
@@ -88,7 +88,7 @@ func TestAdminDeleteUser(t *testing.T) {
 	if rec.Code != http.StatusNoContent {
 		t.Fatalf("delete bob: %d %s", rec.Code, rec.Body.String())
 	}
-	if _, err := api.Repo.UserByID(bobID); err == nil {
+	if _, err := api.Repo.UserByID(t.Context(), bobID); err == nil {
 		t.Error("bob survived admin delete")
 	}
 }
@@ -98,7 +98,7 @@ func TestAdminBandsAndDelete(t *testing.T) {
 	api.AdminEmails = map[string]bool{"admin@example.com": true}
 	admin := signupAndCookie(t, e, "admin")
 	adminID := mustAdminUserID(t, api, "admin")
-	band, err := api.Repo.CreateBand(adminID, "The Quietones")
+	band, err := api.Repo.CreateBand(t.Context(), adminID, "The Quietones")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -126,7 +126,7 @@ func TestAdminBandsAndDelete(t *testing.T) {
 	if rec.Code != http.StatusNoContent {
 		t.Fatalf("delete band: %d %s", rec.Code, rec.Body.String())
 	}
-	if _, err := api.Repo.BandByID(band.ID); err == nil {
+	if _, err := api.Repo.BandByID(t.Context(), band.ID); err == nil {
 		t.Error("band survived admin delete")
 	}
 }

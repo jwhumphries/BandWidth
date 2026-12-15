@@ -3,10 +3,10 @@ import type {DragEndEvent} from '@dnd-kit/core';
 import {SortableContext, verticalListSortingStrategy} from '@dnd-kit/sortable';
 import {ListMusic, Plus} from 'lucide-react';
 import {useState} from 'react';
-import type {FormEvent} from 'react';
-import SortableFolderRow from './SortableFolderRow';
-import ConfirmModal from '../songs/ConfirmModal';
-import type {Folder} from '../../lib/types';
+import type {SubmitEvent} from 'react';
+import {SortableFolderRow} from './SortableFolderRow';
+import {ConfirmModal} from '../songs/ConfirmModal';
+import type {Folder} from '../../api/types';
 
 /**
  * The folder rail shared by the personal library and the band view.
@@ -15,7 +15,7 @@ import type {Folder} from '../../lib/types';
  * pass the results in, so both libraries stay identical by construction
  * rather than by two copies being kept in step by hand.
  */
-export default function FolderSidebarView({
+export function FolderSidebarView({
   folders,
   canEdit,
   selectedId,
@@ -39,7 +39,7 @@ export default function FolderSidebarView({
   const [newName, setNewName] = useState('');
   const [deleting, setDeleting] = useState<Folder | null>(null);
 
-  const create = (e: FormEvent) => {
+  const create = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     const name = newName.trim();
     if (!name) return;
@@ -61,6 +61,7 @@ export default function FolderSidebarView({
   return (
     <aside className="border-base-300/60 bg-base-100 h-fit w-full rounded-box border p-3 sm:w-60 sm:shrink-0">
       <button
+        type="button"
         className={`flex w-full items-center gap-2 rounded-field px-2 py-1.5 text-sm font-semibold transition-colors ${
           selectedId === null
             ? 'bg-base-300 text-base-content'
@@ -103,6 +104,7 @@ export default function FolderSidebarView({
             onChange={e => setNewName(e.target.value)}
           />
           <button
+            type="submit"
             className="btn btn-sm btn-square btn-primary"
             aria-label="Create"
             disabled={creating}

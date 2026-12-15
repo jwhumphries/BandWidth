@@ -1,11 +1,11 @@
 import type {ReactNode} from 'react';
 import {Link, useNavigate, useParams} from 'react-router';
-import {useMe} from '../hooks/auth';
-import {useJoinByLink, useLinkPreview} from '../hooks/invites';
-import Logo from '../components/Logo';
-import {ApiError} from '../lib/api';
+import {useMe} from '../api/auth';
+import {useJoinByLink, useLinkPreview} from '../api/invites';
+import {Logo} from '../components/Logo';
+import {ApiError} from '../api/client';
 
-export default function JoinPage() {
+export function JoinPage() {
   const {token} = useParams();
   const navigate = useNavigate();
   const me = useMe();
@@ -45,6 +45,7 @@ export default function JoinPage() {
       <div className="flex flex-col gap-4">
         <p className="text-base-content/70">Could not load this invite.</p>
         <button
+          type="button"
           className="btn btn-primary"
           onClick={() => void preview.refetch()}
         >
@@ -61,7 +62,11 @@ export default function JoinPage() {
     return card(
       <div className="flex flex-col gap-4">
         <p className="text-base-content/70">Could not reach the server.</p>
-        <button className="btn btn-primary" onClick={() => void me.refetch()}>
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={() => void me.refetch()}
+        >
           Retry
         </button>
       </div>,
@@ -69,7 +74,7 @@ export default function JoinPage() {
   }
 
   const bandName = preview.data.bandName;
-  const isLoggedIn = !me.isError && me.data !== undefined;
+  const isLoggedIn = !me.isError;
   const redirect = `?redirect=${encodeURIComponent(`/join/${token}`)}`;
 
   return card(
@@ -85,6 +90,7 @@ export default function JoinPage() {
       )}
       {isLoggedIn ? (
         <button
+          type="button"
           className="btn btn-primary"
           disabled={join.isPending}
           onClick={() =>

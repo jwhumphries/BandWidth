@@ -1,18 +1,19 @@
 export class ApiError extends Error {
-  constructor(
-    public status: number,
-    message: string,
-    public body: unknown = null,
-  ) {
+  readonly status: number;
+  readonly body: unknown;
+
+  constructor(status: number, message: string, body: unknown = null) {
     super(message);
+    this.status = status;
+    this.body = body;
   }
 }
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const headers: HeadersInit =
-    init.body === undefined
-      ? {...init.headers}
-      : {'Content-Type': 'application/json', ...init.headers};
+  const headers = new Headers(init.headers);
+  if (init.body !== undefined && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json');
+  }
   const res = await fetch(path, {...init, headers});
   if (!res.ok) {
     let message = res.statusText;

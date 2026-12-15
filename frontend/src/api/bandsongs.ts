@@ -1,11 +1,7 @@
 import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
-import {api, ApiError} from '../lib/api';
-import type {
-  BandSongDetail,
-  Resource,
-  SongListItem,
-  SongStatus,
-} from '../lib/types';
+import type {ApiError} from './client';
+import {api} from './client';
+import type {BandSongDetail, Resource, SongListItem, SongStatus} from './types';
 
 interface RehearsalStats {
   lastRehearsedAt: string;

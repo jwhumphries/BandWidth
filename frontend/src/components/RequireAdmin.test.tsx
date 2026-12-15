@@ -2,7 +2,7 @@ import {screen, waitFor} from '@testing-library/react';
 import {describe, expect, it, vi} from 'vitest';
 import {Route, Routes} from 'react-router';
 import {renderWithProviders} from '../test/utils';
-import RequireAdmin from './RequireAdmin';
+import {RequireAdmin} from './RequireAdmin';
 
 function jsonResponse(status: number, body: unknown) {
   return new Response(JSON.stringify(body), {status});

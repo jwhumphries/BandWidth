@@ -43,7 +43,7 @@ func TestBandSongCRUD(t *testing.T) {
 	alice := signupAndCookie(t, e, "alice") // creator/admin
 	bob := signupAndCookie(t, e, "bob")
 	band := createBandFor(t, e, alice, "Band")
-	_ = api.Repo.AddMember(band, mustUserID(t, api, "bob"), model.RoleViewer)
+	_ = api.Repo.AddMember(t.Context(), band, mustUserID(t, api, "bob"), model.RoleViewer)
 
 	songID := createBandSongFor(t, e, alice, band, "Wonderwall")
 

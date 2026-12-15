@@ -1,11 +1,11 @@
 import {FolderTree, Link2, Repeat} from 'lucide-react';
-import {useEffect, useState} from 'react';
-import type {FormEvent} from 'react';
+import {useState} from 'react';
+import type {SubmitEvent} from 'react';
 import {Link, useNavigate, useParams} from 'react-router';
-import BandFolderPicker from '../components/bands/BandFolderPicker';
-import DatePicker from '../components/DatePicker';
-import ConfirmModal from '../components/songs/ConfirmModal';
-import {useBand} from '../hooks/bands';
+import {BandFolderPicker} from '../components/bands/BandFolderPicker';
+import {DatePicker} from '../components/DatePicker';
+import {ConfirmModal} from '../components/songs/ConfirmModal';
+import {useBand} from '../api/bands';
 import {
   useBandSong,
   useCreateBandResource,
@@ -13,9 +13,17 @@ import {
   useDeleteBandSong,
   useLogBandRehearsal,
   useUpdateBandSong,
-} from '../hooks/bandsongs';
+} from '../api/bandsongs';
 import {localToday} from '../lib/dates';
-import type {SongStatus} from '../lib/types';
+import type {SongStatus} from '../api/types';
+
+interface SongDraft {
+  // Route params change without remounting, so a draft belongs to one song.
+  key: string;
+  title: string;
+  artist: string;
+  notes: string;
+}
 
 const statusOptions: Array<{value: SongStatus; label: string}> = [
   {value: 'not_learned', label: 'Not learned'},
@@ -24,7 +32,7 @@ const statusOptions: Array<{value: SongStatus; label: string}> = [
   {value: 'nailed', label: 'Nailed!'},
 ];
 
-export default function BandSongPage() {
+export function BandSongPage() {
   const {id: idParam, songId: songParam} = useParams();
   const bandId = Number(idParam);
   const songId = Number(songParam);
@@ -37,22 +45,11 @@ export default function BandSongPage() {
   const createResource = useCreateBandResource(bandId, songId);
   const deleteResource = useDeleteBandResource(bandId, songId);
 
-  const [title, setTitle] = useState('');
-  const [artist, setArtist] = useState('');
-  const [notes, setNotes] = useState('');
-  const [dirty, setDirty] = useState(false);
+  const [draft, setDraft] = useState<SongDraft | null>(null);
   const [resUrl, setResUrl] = useState('');
   const [resLabel, setResLabel] = useState('');
   const [confirming, setConfirming] = useState(false);
   const [backfill, setBackfill] = useState('');
-
-  useEffect(() => {
-    if (song && !dirty) {
-      setTitle(song.title);
-      setArtist(song.artist);
-      setNotes(song.notes);
-    }
-  }, [song, dirty]);
 
   if (isPending) {
     return (
@@ -61,10 +58,10 @@ export default function BandSongPage() {
       </div>
     );
   }
-  if (isError || !song) {
+  if (isError) {
     return (
       <div className="flex flex-col items-center gap-4 py-12">
-        <p>{error?.message ?? 'Could not load this song.'}</p>
+        <p>{error.message}</p>
         <Link className="btn btn-ghost" to={`/bands/${bandId}`}>
           Back to band
         </Link>
@@ -72,16 +69,27 @@ export default function BandSongPage() {
     );
   }
 
+  const draftKey = `${bandId}:${songId}`;
+  const form: SongDraft =
+    draft?.key === draftKey
+      ? draft
+      : {
+          key: draftKey,
+          title: song.title,
+          artist: song.artist,
+          notes: song.notes,
+        };
+  const {title, artist, notes} = form;
   const canEdit = band ? band.myRole !== 'viewer' : false;
 
-  const save = (e: FormEvent) => {
+  const save = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     updateSong.mutate(
       {title, artist, notes},
-      {onSuccess: () => setDirty(false)},
+      {onSuccess: () => setDraft(null)},
     );
   };
-  const addResource = (e: FormEvent) => {
+  const addResource = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     createResource.mutate(
       {url: resUrl, label: resLabel},
@@ -111,8 +119,7 @@ export default function BandSongPage() {
               className="input w-full"
               value={title}
               onChange={e => {
-                setDirty(true);
-                setTitle(e.target.value);
+                setDraft({...form, title: e.target.value});
               }}
               required
             />
@@ -124,8 +131,7 @@ export default function BandSongPage() {
               className="input w-full"
               value={artist}
               onChange={e => {
-                setDirty(true);
-                setArtist(e.target.value);
+                setDraft({...form, artist: e.target.value});
               }}
             />
             <label className="label" htmlFor="status">
@@ -153,8 +159,7 @@ export default function BandSongPage() {
               className="textarea min-h-32 w-full"
               value={notes}
               onChange={e => {
-                setDirty(true);
-                setNotes(e.target.value);
+                setDraft({...form, notes: e.target.value});
               }}
             />
             {updateSong.error && (
@@ -164,6 +169,7 @@ export default function BandSongPage() {
             )}
             <div className="card-actions justify-end">
               <button
+                type="submit"
                 className="btn btn-primary"
                 disabled={updateSong.isPending}
               >
@@ -198,6 +204,7 @@ export default function BandSongPage() {
           {canEdit && (
             <div className="flex flex-wrap items-center gap-2">
               <button
+                type="button"
                 className="btn btn-outline"
                 onClick={() => logRehearsal.mutate({date: localToday()})}
               >
@@ -209,6 +216,7 @@ export default function BandSongPage() {
                 aria-label="Backfill date"
               />
               <button
+                type="button"
                 className="btn btn-ghost"
                 disabled={!backfill}
                 onClick={() =>
@@ -249,6 +257,7 @@ export default function BandSongPage() {
                 </a>
                 {canEdit && (
                   <button
+                    type="button"
                     className="btn btn-ghost btn-xs"
                     aria-label={`Remove ${r.label || r.url}`}
                     onClick={() => deleteResource.mutate(r.id)}
@@ -277,6 +286,7 @@ export default function BandSongPage() {
                 onChange={e => setResLabel(e.target.value)}
               />
               <button
+                type="submit"
                 className="btn btn-sm"
                 disabled={createResource.isPending}
               >
@@ -303,6 +313,7 @@ export default function BandSongPage() {
             <h2 className="card-title">Danger zone</h2>
             <div className="card-actions">
               <button
+                type="button"
                 className="btn btn-error btn-outline"
                 onClick={() => setConfirming(true)}
               >

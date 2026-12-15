@@ -1,6 +1,6 @@
 // Footer is a small, unobtrusive copyright link shown on every page,
 // authenticated or not, since it sits in App.tsx below the route tree.
-export default function Footer() {
+export function Footer() {
   return (
     <div className="px-3 py-2 text-right">
       <a

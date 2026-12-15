@@ -2,10 +2,11 @@ import {useSortable} from '@dnd-kit/sortable';
 import {CSS} from '@dnd-kit/utilities';
 import {GripVertical, Pencil, X} from 'lucide-react';
 import {useState, useRef} from 'react';
-import type {FormEvent} from 'react';
-import type {Folder} from '../../lib/types';
+import type {SubmitEvent} from 'react';
+import type {Folder} from '../../api/types';
+import {focusOnMount} from '../../lib/focus';
 
-export default function SortableFolderRow({
+export function SortableFolderRow({
   folder,
   canEdit = true,
   selected,
@@ -24,18 +25,22 @@ export default function SortableFolderRow({
     useSortable({id: folder.id, disabled: !canEdit});
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(folder.name);
-  const submitted = useRef(false);
+  const submittedRef = useRef(false);
 
-  const submitRename = (e: FormEvent) => {
-    e.preventDefault();
-    if (submitted.current) {
+  const commitRename = () => {
+    if (submittedRef.current) {
       return;
     }
-    submitted.current = true;
+    submittedRef.current = true;
     if (name.trim()) {
       onRename(name.trim());
     }
     setEditing(false);
+  };
+
+  const submitRename = (e: SubmitEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    commitRename();
   };
 
   return (
@@ -48,6 +53,7 @@ export default function SortableFolderRow({
     >
       {canEdit && (
         <button
+          type="button"
           className="text-base-content/30 hover:text-base-content/70 cursor-grab touch-none px-0.5"
           aria-label={`Reorder ${folder.name}`}
           {...attributes}
@@ -62,12 +68,13 @@ export default function SortableFolderRow({
             className="input input-xs w-full"
             value={name}
             onChange={e => setName(e.target.value)}
-            autoFocus
-            onBlur={submitRename}
+            ref={focusOnMount}
+            onBlur={commitRename}
           />
         </form>
       ) : (
         <button
+          type="button"
           className={`min-w-0 flex-1 truncate text-left text-sm font-medium ${
             selected ? '' : 'text-base-content/75'
           }`}
@@ -79,10 +86,11 @@ export default function SortableFolderRow({
       {canEdit && (
         <>
           <button
+            type="button"
             className="btn btn-ghost btn-xs btn-square opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
             aria-label={`Rename ${folder.name}`}
             onClick={() => {
-              submitted.current = false;
+              submittedRef.current = false;
               setName(folder.name);
               setEditing(true);
             }}
@@ -90,6 +98,7 @@ export default function SortableFolderRow({
             <Pencil className="size-3.5" />
           </button>
           <button
+            type="button"
             className="btn btn-ghost btn-xs btn-square hover:text-error opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
             aria-label={`Delete ${folder.name}`}
             onClick={onDelete}

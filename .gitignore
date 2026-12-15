@@ -1,21 +1,14 @@
-# Build artifacts
-tmp/
-bin/
-frontend/dist/
-frontend/node_modules/
+# Vite output; the placeholder keeps go:embed compiling
+/internal/static/dist/*
+!/internal/static/dist/.gitkeep
 
-# The embedded dist is built only inside Dagger; keep the placeholder.
-internal/static/dist/*
-!internal/static/dist/.gitkeep
-
-# Runtime
-data/
-.env
-
-# OS
+/frontend/node_modules/
+/frontend/coverage/
+/tmp/
+/bin/
+/data/
+/.task/
+/.env
 .DS_Store
-
-# Local git worktrees
-.worktrees/
-
+/.worktrees/
 .claude

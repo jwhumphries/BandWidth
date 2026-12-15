@@ -3,7 +3,9 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import {VitePWA} from 'vite-plugin-pwa';
 
-// https://vite.dev/config/
+// The compose service that runs the Go server.
+const backend = 'http://app:8080';
+
 export default defineConfig({
   plugins: [
     react(),
@@ -52,14 +54,19 @@ export default defineConfig({
       },
     }),
   ],
+  build: {
+    outDir: '../internal/static/dist',
+    // public/.gitkeep is copied back after the empty, keeping the embed dir tracked.
+    emptyOutDir: true,
+  },
   server: {
-    // Listen on 0.0.0.0 so the published port is reachable from the host
-    // when running inside the dev container.
     host: true,
-    port: 3000,
+    port: 5173,
+    strictPort: true,
+    allowedHosts: ['vite'],
     proxy: {
-      '/api': 'http://localhost:8080',
-      '/healthz': 'http://localhost:8080',
+      '/api': {target: backend},
+      '/healthz': {target: backend},
     },
   },
 });

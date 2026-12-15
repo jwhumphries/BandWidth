@@ -1,5 +1,5 @@
 import {beforeEach, describe, expect, it, vi} from 'vitest';
-import {api, ApiError} from './api';
+import {api, ApiError} from './client';
 
 describe('api client', () => {
   beforeEach(() => {

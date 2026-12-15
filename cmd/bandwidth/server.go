@@ -9,13 +9,14 @@ import (
 	"os"
 	"os/signal"
 	"strings"
+	"sync"
 	"syscall"
 	"time"
 
 	"github.com/labstack/echo/v5"
 	"github.com/labstack/echo/v5/middleware"
-	"github.com/spf13/viper"
 
+	"github.com/jwhumphries/bandwidth/internal/config"
 	"github.com/jwhumphries/bandwidth/internal/handlers"
 	"github.com/jwhumphries/bandwidth/internal/mail"
 	appmw "github.com/jwhumphries/bandwidth/internal/middleware"
@@ -24,10 +25,10 @@ import (
 	"github.com/jwhumphries/bandwidth/version"
 )
 
-func runServer() error {
-	logger := newLogger(viper.GetString("log_level"))
+func runServer(ctx context.Context, cfg config.Config) error {
+	logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: cfg.Level()}))
 
-	repo, err := repository.Open(viper.GetString("db_path"))
+	repo, err := repository.Open(cfg.DBPath)
 	if err != nil {
 		return err
 	}
@@ -37,11 +38,11 @@ func runServer() error {
 		}
 	}()
 	mailer := mail.New(mail.Config{
-		Host: viper.GetString("smtp_host"),
-		Port: viper.GetInt("smtp_port"),
-		User: viper.GetString("smtp_user"),
-		Pass: viper.GetString("smtp_pass"),
-		From: viper.GetString("smtp_from"),
+		Host: cfg.SMTPHost,
+		Port: cfg.SMTPPort,
+		User: cfg.SMTPUser,
+		Pass: cfg.SMTPPass,
+		From: cfg.SMTPFrom,
 	})
 	if mailer.Enabled() {
 		logger.Info("smtp configured, password reset enabled")
@@ -50,32 +51,32 @@ func runServer() error {
 		Repo:          repo,
 		Mailer:        mailer,
 		Logger:        logger,
-		BaseURL:       viper.GetString("base_url"),
-		SecureCookies: viper.GetBool("secure_cookies"),
-		AdminEmails:   parseAdminEmails(viper.GetString("admin_emails")),
+		BaseURL:       cfg.BaseURL,
+		SecureCookies: cfg.SecureCookies,
+		AdminEmails:   cfg.AdminEmailSet(),
 	}
 
 	e, err := newEcho(logger, api)
 	if err != nil {
 		return err
 	}
-	srv := &http.Server{
-		Addr:              viper.GetString("port"),
-		Handler:           e,
-		ReadHeaderTimeout: 10 * time.Second,
-	}
 
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
+	ctx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
+	var jobs sync.WaitGroup
+	defer func() {
+		stop()
+		jobs.Wait()
+	}()
+	context.AfterFunc(ctx, func() { logger.Info("shutting down") })
 
 	// Expired sessions, reset tokens, and dead invites accumulate otherwise;
 	// purge at startup and daily while the (always-on) machine runs.
 	purge := func() {
-		if err := repo.PurgeExpired(); err != nil {
+		if err := repo.PurgeExpired(ctx); err != nil {
 			logger.Warn("purging expired rows", "error", err)
 		}
 	}
-	go func() {
+	jobs.Go(func() {
 		purge()
 		ticker := time.NewTicker(24 * time.Hour)
 		defer ticker.Stop()
@@ -87,26 +88,22 @@ func runServer() error {
 				purge()
 			}
 		}
-	}()
+	})
 
-	errCh := make(chan error, 1)
-	go func() {
-		logger.Info("starting server", "addr", srv.Addr, "version", version.Version)
-		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
-			errCh <- err
-		}
-	}()
-
-	select {
-	case err := <-errCh:
-		return err
-	case <-ctx.Done():
-	}
-
-	logger.Info("shutting down")
-	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	defer cancel()
-	return srv.Shutdown(shutdownCtx)
+	logger.Info("starting server", "addr", cfg.Addr, "version", version.Version)
+	var shutdownErr error
+	err = echo.StartConfig{
+		Address:         cfg.Addr,
+		HideBanner:      true,
+		HidePort:        true,
+		GracefulTimeout: 10 * time.Second,
+		OnShutdownError: func(err error) { shutdownErr = err },
+		BeforeServeFunc: func(s *http.Server) error {
+			s.ReadHeaderTimeout = 10 * time.Second
+			return nil
+		},
+	}.Start(ctx, e)
+	return errors.Join(err, shutdownErr)
 }
 
 // maxBodyBytes caps request bodies well above the largest legitimate
@@ -115,6 +112,7 @@ const maxBodyBytes = 64 * 1024
 
 func newEcho(logger *slog.Logger, api *handlers.API) (*echo.Echo, error) {
 	e := echo.New()
+	e.HTTPErrorHandler = handlers.ErrorHandler(logger, redactPath)
 	// fly.io's edge proxy appends the real client IP to X-Forwarded-For;
 	// the default legacy extractor trusts the leftmost (spoofable) entry.
 	e.IPExtractor = echo.ExtractIPFromXFFHeader()
@@ -241,6 +239,7 @@ func newEcho(logger *slog.Logger, api *handlers.API) (*echo.Echo, error) {
 	admin.PUT("/access-policy", api.AdminSetAccessPolicy)
 	admin.POST("/access-policy/emails", api.AdminAddAllowedEmail)
 	admin.DELETE("/access-policy/emails/:id", api.AdminRemoveAllowedEmail)
+	apiGroup.RouteNotFound("/*", func(*echo.Context) error { return echo.ErrNotFound })
 
 	dist, err := fs.Sub(static.Dist, "dist")
 	if err != nil {
@@ -250,37 +249,18 @@ func newEcho(logger *slog.Logger, api *handlers.API) (*echo.Echo, error) {
 	return e, nil
 }
 
-func newLogger(level string) *slog.Logger {
-	var l slog.Level
-	if err := l.UnmarshalText([]byte(level)); err != nil {
-		l = slog.LevelInfo
-	}
-	return slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: l}))
-}
-
-// sensitivePathPrefixes carries a raw secret (an invite token) in the URL
+// sensitivePathPrefixes lists paths that carry a raw secret (an invite token) in the URL
 // itself. Declared next to the routes that register them (see
 // PreviewInviteLink's registration and App.tsx's /join/:token route) so a
 // new token-bearing route is harder to add without also marking it here.
-var sensitivePathPrefixes = []string{"/api/invites/link/", "/join/"}
-
-// parseAdminEmails splits a comma-separated BANDWIDTH_ADMIN_EMAILS value into
-// a lowercase, trimmed lookup set.
-func parseAdminEmails(raw string) map[string]bool {
-	emails := map[string]bool{}
-	for _, e := range strings.Split(raw, ",") {
-		e = strings.ToLower(strings.TrimSpace(e))
-		if e != "" {
-			emails[e] = true
-		}
-	}
-	return emails
+func sensitivePathPrefixes() []string {
+	return []string{"/api/invites/link/", "/join/"}
 }
 
 // redactPath hides secrets that travel in URL paths (invite tokens are
 // stored only as hashes; logging the raw path would defeat that).
 func redactPath(path string) string {
-	for _, prefix := range sensitivePathPrefixes {
+	for _, prefix := range sensitivePathPrefixes() {
 		if strings.HasPrefix(path, prefix) {
 			return prefix + "[redacted]"
 		}
@@ -299,12 +279,16 @@ func requestLogger(logger *slog.Logger) echo.MiddlewareFunc {
 			start := time.Now()
 			err := next(c)
 			_, status := echo.ResolveResponseStatus(c.Response(), err)
-			logger.Info("request",
+			attrs := []any{
 				"method", method,
 				"path", path,
 				"status", status,
 				"duration", time.Since(start).String(),
-			)
+			}
+			if err != nil {
+				attrs = append(attrs, "error", err)
+			}
+			logger.Info("request", attrs...)
 			return err
 		}
 	}

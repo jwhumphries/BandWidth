@@ -1,8 +1,8 @@
 import {useState} from 'react';
-import type {FormEvent} from 'react';
-import {useCreateBandSong} from '../../hooks/bandsongs';
+import type {SubmitEvent} from 'react';
+import {useCreateBandSong} from '../../api/bandsongs';
 
-export default function AddBandSongModal({
+export function AddBandSongModal({
   bandId,
   open,
   onClose,
@@ -15,7 +15,7 @@ export default function AddBandSongModal({
   const [title, setTitle] = useState('');
   const [artist, setArtist] = useState('');
 
-  const submit = (e: FormEvent) => {
+  const submit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     createSong.mutate(
       {title, artist},
@@ -62,7 +62,11 @@ export default function AddBandSongModal({
             <button type="button" className="btn" onClick={onClose}>
               Cancel
             </button>
-            <button className="btn btn-primary" disabled={createSong.isPending}>
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={createSong.isPending}
+            >
               Add
             </button>
           </div>

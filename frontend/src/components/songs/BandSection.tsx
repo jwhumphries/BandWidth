@@ -1,8 +1,8 @@
 import {Users} from 'lucide-react';
-import type {BandLayer} from '../../lib/types';
-import StatusBadge from './StatusBadge';
+import type {BandLayer} from '../../api/types';
+import {StatusBadge} from './StatusBadge';
 
-export default function BandSection({band}: {band: BandLayer}) {
+export function BandSection({band}: {band: BandLayer}) {
   return (
     <section className="border-accent/30 bg-accent/[0.06] rounded-box border border-l-4">
       <div className="card-body">

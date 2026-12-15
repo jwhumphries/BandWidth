@@ -1,14 +1,14 @@
 import {useState} from 'react';
-import type {FormEvent} from 'react';
-import {useChangePassword} from '../../hooks/auth';
+import type {SubmitEvent} from 'react';
+import {useChangePassword} from '../../api/auth';
 
-export default function PasswordSettings() {
+export function PasswordSettings() {
   const changePassword = useChangePassword();
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [saved, setSaved] = useState(false);
 
-  const submit = (e: FormEvent) => {
+  const submit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSaved(false);
     changePassword.mutate(
@@ -72,6 +72,7 @@ export default function PasswordSettings() {
         )}
         <div className="card-actions justify-end">
           <button
+            type="submit"
             className="btn btn-primary"
             disabled={changePassword.isPending}
           >

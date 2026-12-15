@@ -104,7 +104,7 @@ func TestBandCRUD(t *testing.T) {
 	}
 
 	// Non-admin members get 403 on admin actions.
-	if err := api.Repo.AddMember(id, mustUserID(t, api, "bob"), model.RoleEditor); err != nil {
+	if err := api.Repo.AddMember(t.Context(), id, mustUserID(t, api, "bob"), model.RoleEditor); err != nil {
 		t.Fatal(err)
 	}
 	rec = jsonReq(e, http.MethodPatch, fmt.Sprintf("/api/bands/%d", id), `{"name":"Nope"}`, bob)
@@ -112,7 +112,7 @@ func TestBandCRUD(t *testing.T) {
 		t.Fatalf("editor rename: %d, want 403", rec.Code)
 	}
 	// Non-creator cannot delete, even an admin.
-	_ = api.Repo.SetMemberRole(id, mustUserID(t, api, "bob"), model.RoleAdmin)
+	_ = api.Repo.SetMemberRole(t.Context(), id, mustUserID(t, api, "bob"), model.RoleAdmin)
 	rec = jsonReq(e, http.MethodDelete, fmt.Sprintf("/api/bands/%d", id), "", bob)
 	if rec.Code != http.StatusForbidden {
 		t.Fatalf("non-creator delete: %d, want 403", rec.Code)
@@ -128,7 +128,7 @@ func TestBandCRUD(t *testing.T) {
 // mustUserID looks a user up by username through the repo.
 func mustUserID(t *testing.T, api *API, username string) uint {
 	t.Helper()
-	user, err := api.Repo.UserByLogin(username)
+	user, err := api.Repo.UserByLogin(t.Context(), username)
 	if err != nil {
 		t.Fatalf("UserByLogin(%s): %v", username, err)
 	}

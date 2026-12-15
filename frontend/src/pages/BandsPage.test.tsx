@@ -2,7 +2,7 @@ import {screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {renderWithProviders} from '../test/utils';
-import BandsPage from './BandsPage';
+import {BandsPage} from './BandsPage';
 
 const bands = [
   {id: 1, name: 'The Quietones', creatorId: 1, role: 'admin', memberCount: 3},
