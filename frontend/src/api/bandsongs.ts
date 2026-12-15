@@ -1,5 +1,6 @@
 import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
-import {api, ApiError} from './client';
+import type { ApiError} from './client';
+import {api} from './client';
 import type {
   BandSongDetail,
   Resource,

@@ -1,6 +1,7 @@
 import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
 import {useNavigate} from 'react-router';
-import {api, ApiError} from './client';
+import type { ApiError} from './client';
+import {api} from './client';
 import type {
   AuthFeatures,
   TwoFactorSetupResponse,
@@ -82,7 +83,7 @@ export function useChangePassword() {
 }
 
 export function useTwoFactorSetup() {
-  return useMutation<TwoFactorSetupResponse, ApiError, void>({
+  return useMutation<TwoFactorSetupResponse, ApiError>({
     mutationFn: () => api.post<TwoFactorSetupResponse>('/api/auth/2fa/setup'),
   });
 }
