@@ -4,8 +4,8 @@
   "toolchains": [
     {
       "name": "app-base",
-      "source": "github.com/jwhumphries/app-base/dagger@v0.5.0",
-      "pin": "12451d972ca98a44b30304e742ce2cdbdc992e18",
+      "source": "github.com/jwhumphries/app-base/dagger@v0.5.1",
+      "pin": "918ac6b9063f8ac62b4757e85ceba385f6ee8c05",
       "customizations": [
         {"argument": "appName", "default": "bandwidth"},
         {"argument": "dataDir", "default": "/data"},
