@@ -1,11 +1,11 @@
 {
   "name": "bandwidth",
-  "engineVersion": "v0.21.12",
+  "engineVersion": "v1.0.0",
   "toolchains": [
     {
       "name": "app-base",
-      "source": "github.com/jwhumphries/app-base/dagger@v0.3.0",
-      "pin": "72241757aa2994bc8ca963ffa0187f3c37b8f8d5",
+      "source": "github.com/jwhumphries/app-base/dagger@v0.5.1",
+      "pin": "918ac6b9063f8ac62b4757e85ceba385f6ee8c05",
       "customizations": [
         {"argument": "appName", "default": "bandwidth"},
         {"argument": "dataDir", "default": "/data"},
