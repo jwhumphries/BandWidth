@@ -17,7 +17,7 @@ jobs:
       packages: write
       id-token: write
       attestations: write
-    uses: jwhumphries/app-base/.github/workflows/release.yml@918ac6b9063f8ac62b4757e85ceba385f6ee8c05 # v0.5.1
+    uses: jwhumphries/app-base/.github/workflows/release.yml@76dd65e4cc33b76bc7ce84a2e6b48997f8237abe # v0.6.0
     with:
       fly: true
     secrets:

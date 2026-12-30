@@ -1,0 +1,8 @@
+[modules.app-base]
+source = "github.com/jwhumphries/app-base/dagger@76dd65e4cc33b76bc7ce84a2e6b48997f8237abe" # v0.6.0
+legacy-default-path = true
+
+[modules.app-base.settings]
+appName = "bandwidth"
+dataDir = "/data"
+chownData = true
